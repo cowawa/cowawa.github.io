@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ko" data-wide>
+<html lang="en" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060f15">
-<title>수식은 끝내 모습을 드러냈다</title>
-<meta name="description" content="코와와의 3D 수식 공식집. 180개 공식, 24개 컬렉션, 26개 인터랙티브 3D 실험을 직접 돌려보세요.">
+<title>Equations Finally Took Shape</title>
+<meta name="description" content="Cowawa's 3D formula book. Turn 180 formulas, 24 collections and 26 interactive 3D labs around in your own hands.">
 <style>
   :root{
     --bg:#060f15;
@@ -313,6 +313,7 @@
   .card.on .cid{color:rgba(232,184,75,.85)}
   .card .ct{font-size:14.5px;line-height:1.45;margin-top:2px}
   .card .ce{font-size:10.5px;letter-spacing:.03em;color:var(--muted)}
+  .card .ce:empty,.meta .en:empty,.chip .e:empty{display:none}
   .card .cq{font-family:var(--mono);font-size:11.5px;color:#9ad3d1;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card .cb{
     position:absolute;right:11px;top:11px;font-family:var(--mono);font-size:8.5px;
@@ -381,14 +382,14 @@
   <section class="hero">
     <p class="eyebrow">A LITTLE CURIOSITY. ANOTHER DIMENSION.</p>
     <h1>Equations finally<br><em>took shape.</em></h1>
-    <p class="sub">수식은 끝내 모습을 드러냈다.</p>
-    <p class="sub2">종이 위의 기호가 공간이 되는 순간.<br>끌어서 돌리고, 벌려서 들여다보세요.</p>
+    <p class="sub">Math &amp; engineering, visualized in 3D.</p>
+    <p class="sub2">The moment a symbol on paper becomes space.<br>Drag to turn it. Pull it apart and look inside.</p>
     <div class="hstats">
       <div><b id="hsF">180</b><small>FORMULAS</small></div>
       <div><b id="hsC">24</b><small>COLLECTIONS</small></div>
       <div><b id="hsL">26</b><small>3D LABS</small></div>
     </div>
-    <a class="jump" href="#library">공식 전체 보기 ↓</a>
+    <a class="jump" href="#library">See every formula ↓</a>
   </section>
 
   <section class="stagewrap">
@@ -408,9 +409,9 @@
         <button type="button" data-m="3" class="sel" aria-pressed="true">3D</button>
         <button type="button" data-m="2" aria-pressed="false">2D</button>
       </div>
-      <div id="hint">끌어서 돌려보세요</div>
-      <button class="pause" id="pauseBtn" aria-label="일시정지" title="일시정지">❙❙</button>
-      <button class="reset" id="reset" aria-label="시점 초기화" title="시점 초기화">⟲</button>
+      <div id="hint">Drag to turn it</div>
+      <button class="pause" id="pauseBtn" aria-label="Pause" title="Pause">❙❙</button>
+      <button class="reset" id="reset" aria-label="Reset view" title="Reset view">⟲</button>
       <div class="fml" id="fml"></div>
     </div>
     <div class="under">
@@ -432,33 +433,33 @@
   </section>
 
   <section class="picker">
-    <p class="plabel">SIGNATURE SCENES · 손으로 만든 여덟 장면</p>
+    <p class="plabel">SIGNATURE SCENES · EIGHT SCENES, DRAWN BY HAND</p>
     <div class="chips" id="chips"></div>
   </section>
 
   <section class="library" id="library">
     <div class="libhead">
       <p class="plabel" id="libTitle">FORMULA LIBRARY</p>
-      <p class="libcount"><b id="libCount">180</b> / <span id="libTotal">180</span> 개</p>
+      <p class="libcount"><b id="libCount">180</b> / <span id="libTotal">180</span> formulas</p>
     </div>
     <div class="filters">
       <label class="searchbox">
         <span class="lens">⌕</span>
-        <input id="q" type="search" placeholder="공식·의미·과목으로 검색 (예: 정사영, 임피던스, ∇)" autocomplete="off" spellcheck="false" aria-label="공식 검색">
+        <input id="q" type="search" placeholder="Search formulas, meaning, subject (e.g. projection, impedance, ∇)" autocomplete="off" spellcheck="false" aria-label="Search formulas">
       </label>
-      <div class="selwrap"><select id="colSel" aria-label="컬렉션 선택"></select></div>
-      <label class="switch"><input type="checkbox" id="onlyModel"><span class="track"></span><span>3D 모델만</span></label>
+      <div class="selwrap"><select id="colSel" aria-label="Choose a collection"></select></div>
+      <label class="switch"><input type="checkbox" id="onlyModel"><span class="track"></span><span>3D models only</span></label>
     </div>
     <div class="chips sm" id="subjChips"></div>
     <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>조건에 맞는 공식이 없어요. 다른 말로 검색해 보세요.</p>
-    <button type="button" class="more" id="more" hidden>더 보기</button>
+    <p class="empty" id="empty" hidden>Nothing matches that. Try another word.</p>
+    <button type="button" class="more" id="more" hidden>Show more</button>
   </section>
 
   <section class="close">
     <h3>The next equation is waiting <em>for you.</em></h3>
-    <p>짧게 보고, 여기서 더 깊게.<br>@cowawa_ 에서 새 수식이 먼저 올라옵니다.</p>
-    <a class="btn" href="https://www.instagram.com/cowawa_/" target="_blank" rel="noopener">@cowawa_ 팔로우하기</a>
+    <p>Look briefly here, then go deeper.<br>New formulas appear first on @cowawa_.</p>
+    <a class="btn" href="https://www.instagram.com/cowawa_/" target="_blank" rel="noopener">Follow @cowawa_</a>
   </section>
 
   <footer>
@@ -692,11 +693,11 @@ function heatColor(v){
 const SCENES=[
 {
   id:'gauss',
-  cat:'전자기학 · ELECTROMAGNETISM',
-  ko:'가우스 법칙', en:"GAUSS'S LAW",
+  cat:'ELECTROMAGNETISM',
+  ko:"Gauss's law", en:"GAUSS'S LAW",
   formula:'∮<sub>S</sub> E · dA = Q / ε₀',
-  note:'구면을 키워도 전기선속은 그대로예요. 반지름이 커지면 장은 약해지고, 면적은 그만큼 넓어져요.',
-  params:[{key:'R',label:'구면 반지름 R',min:0.4,max:1.32,step:0.01,value:0.9,fmt:v=>v.toFixed(2)}],
+  note:'Grow the sphere and the flux stays the same. A larger radius weakens the field while the area grows to match.',
+  params:[{key:'R',label:'Sphere radius R',min:0.4,max:1.32,step:0.01,value:0.9,fmt:v=>v.toFixed(2)}],
   stat:p=>[['FIELD E','1 / R²'],['FLUX Φ','constant'],['CHARGE Q','+1 nC']],
   draw(p){
     const R=p.R;
@@ -732,11 +733,11 @@ const SCENES=[
 },
 {
   id:'dipole',
-  cat:'전자기학 · ELECTROMAGNETISM',
-  ko:'전기쌍극자', en:'ELECTRIC DIPOLE',
+  cat:'ELECTROMAGNETISM',
+  ko:'Electric dipole', en:'ELECTRIC DIPOLE',
   formula:'V(r,θ) = p cos θ / 4π<span>ε₀</span>r²',
-  note:'플러스에서 나온 선은 모두 마이너스로 들어가요. 두 전하가 만드는 장은 하나의 흐름으로 이어집니다.',
-  params:[{key:'d',label:'전하 사이 거리 d',min:0.25,max:0.72,step:0.01,value:0.48,fmt:v=>v.toFixed(2)}],
+  note:'Every line leaving the plus ends on the minus. The two charges join into a single flow.',
+  params:[{key:'d',label:'Charge separation d',min:0.25,max:0.72,step:0.01,value:0.48,fmt:v=>v.toFixed(2)}],
   stat:p=>[['SEPARATION',(2*p.d).toFixed(2)],['CHARGE','+q / −q'],['DIPOLE p','q · d']],
   draw(p){
     const lines=dipoleLines(p.d);
@@ -758,11 +759,11 @@ const SCENES=[
 },
 {
   id:'cross',
-  cat:'벡터 계산 · VECTOR OPERATIONS',
-  ko:'외적', en:'CROSS PRODUCT',
+  cat:'VECTOR OPERATIONS',
+  ko:'Cross product', en:'CROSS PRODUCT',
   formula:'|a × b| = |a||b| sin θ',
-  note:'두 벡터가 만드는 평행사변형의 넓이가 곧 외적의 크기예요. 방향은 그 면에 수직으로 솟아요.',
-  params:[{key:'th',label:'두 벡터 사이 각 θ',min:15,max:165,step:1,value:62,fmt:v=>v.toFixed(0)+'°'}],
+  note:'The area of the parallelogram the two vectors span is the magnitude of the cross product, and its direction rises perpendicular to that face.',
+  params:[{key:'th',label:'Angle between vectors θ',min:15,max:165,step:1,value:62,fmt:v=>v.toFixed(0)+'°'}],
   stat:p=>[['AREA',(1.35*1.35*Math.sin(p.th*Math.PI/180)).toFixed(2)],['|a| , |b|','1.35 , 1.35'],['DIRECTION','a ⊥ b']],
   draw(p){
     const th=p.th*Math.PI/180, L=1.35;
@@ -778,11 +779,11 @@ const SCENES=[
 },
 {
   id:'lorentz',
-  cat:'전자기학 · ELECTROMAGNETISM',
-  ko:'로런츠 힘', en:'LORENTZ FORCE',
+  cat:'ELECTROMAGNETISM',
+  ko:'Lorentz force', en:'LORENTZ FORCE',
   formula:'F = q( E + v × B )',
-  note:'균일한 자기장 속을 지나는 전하는 멈추지 않고 나선을 그려요. 반지름은 속도와 자기장이 정합니다.',
-  params:[{key:'r',label:'나선 반지름 r',min:0.22,max:0.8,step:0.01,value:0.48,fmt:v=>v.toFixed(2)}],
+  note:'A charge crossing a uniform field keeps going in a helix instead of stopping. Velocity and field set the radius.',
+  params:[{key:'r',label:'Helix radius r',min:0.22,max:0.8,step:0.01,value:0.48,fmt:v=>v.toFixed(2)}],
   stat:p=>[['RADIUS',p.r.toFixed(2)],['TRAVEL','helical'],['FORCE','q v × B']],
   draw(p,t){
     for(let i=0;i<4;i++){
@@ -807,11 +808,11 @@ const SCENES=[
 },
 {
   id:'normal',
-  cat:'확률·통계 · STATISTICS',
-  ko:'이변량 정규분포', en:'BIVARIATE NORMAL',
+  cat:'STATISTICS',
+  ko:'Bivariate normal', en:'BIVARIATE NORMAL',
   formula:'f(x,y) ∝ exp[ −(x² − 2ρxy + y²) / 2(1−ρ²) ]',
-  note:'상관계수 ρ 하나로 확률의 언덕이 기울고 길어져요. ρ가 0이면 동그란 종 모양이 됩니다.',
-  params:[{key:'rho',label:'상관계수 ρ',min:-0.9,max:0.9,step:0.01,value:0.55,fmt:v=>v.toFixed(2)}],
+  note:'A single correlation ρ tilts and stretches the probability hill. At ρ=0 it settles into a round bell.',
+  params:[{key:'rho',label:'Correlation ρ',min:-0.9,max:0.9,step:0.01,value:0.55,fmt:v=>v.toFixed(2)}],
   stat:p=>[['ρ',p.rho.toFixed(2)],['PEAK','1 / 2π√(1−ρ²)'],['SHAPE',Math.abs(p.rho)>0.6?'elongated':'round']],
   draw(p){
     const n=15, S=2.5, rho=p.rho, dd=1-rho*rho;
@@ -835,11 +836,11 @@ const SCENES=[
 },
 {
   id:'wave',
-  cat:'수학 기초 · MATH',
-  ko:'정상파', en:'STANDING WAVE',
+  cat:'MATH',
+  ko:'Standing wave', en:'STANDING WAVE',
   formula:'y(x,t) = 2A sin(kx) cos(ωt)',
-  note:'두 파동이 겹치면 제자리에 서 있어요. 시간이 흘러도 마디는 움직이지 않고 배만 위아래로 흔들립니다.',
-  params:[{key:'n',label:'모드 n',min:1,max:5,step:1,value:2,fmt:v=>v.toFixed(0)}],
+  note:'Two overlapping waves stand in place. Nodes hold still as time passes while the antinodes swing up and down.',
+  params:[{key:'n',label:'Mode n',min:1,max:5,step:1,value:2,fmt:v=>v.toFixed(0)}],
   stat:p=>[['NODES',(p.n+1).toFixed(0)],['WAVELENGTH','2L / n'],['k','nπ / L']],
   draw(p,t){
     const n=p.n, A=0.5, om=1.8, NX=40, NY=6, L=3.1, Wd=0.86;
@@ -866,11 +867,11 @@ const SCENES=[
 },
 {
   id:'lissajous',
-  cat:'수학 기초 · MATH',
-  ko:'리사주 곡선', en:'LISSAJOUS CURVE',
+  cat:'MATH',
+  ko:'Lissajous curve', en:'LISSAJOUS CURVE',
   formula:'x=cos(aθ) · y=sin(bθ) · z=sin(cθ)',
-  note:'서로 다른 주기로 흔들리는 세 축이 만나 하나의 궤적이 돼요. 비율을 바꾸면 완전히 다른 매듭이 됩니다.',
-  params:[{key:'ratio',label:'주파수 비 b / a',min:1,max:6,step:1,value:3,fmt:v=>'1 : '+v.toFixed(0)}],
+  note:'Three axes swinging at different periods meet in one trajectory. Change the ratio and the knot is entirely different.',
+  params:[{key:'ratio',label:'Frequency ratio b / a',min:1,max:6,step:1,value:3,fmt:v=>'1 : '+v.toFixed(0)}],
   stat:p=>[['RATIO','1 : '+p.ratio.toFixed(0)],['SPACE','3D'],['CLOSED',(p.ratio%1===0)?'yes':'no']],
   draw(p,t){
     const b=p.ratio, N=460, rot=t*0.2, pts=[];
@@ -885,11 +886,11 @@ const SCENES=[
 },
 {
   id:'proj',
-  cat:'벡터 계산 · VECTOR OPERATIONS',
-  ko:'정사영', en:'VECTOR PROJECTION',
+  cat:'VECTOR OPERATIONS',
+  ko:'Vector projection', en:'VECTOR PROJECTION',
   formula:'proj<sub>b</sub> a = ( a·b / b·b ) b',
-  note:'빛을 위에서 비추면 벡터 a가 벡터 b 위에 그림자를 남겨요. 그 그림자의 길이가 a·b / |b| 입니다.',
-  params:[{key:'th',label:'두 벡터 사이 각 θ',min:20,max:140,step:1,value:54,fmt:v=>v.toFixed(0)+'°'}],
+  note:'Light from above leaves the shadow of a on b, and the length of that shadow is a·b / |b|.',
+  params:[{key:'th',label:'Angle between vectors θ',min:20,max:140,step:1,value:54,fmt:v=>v.toFixed(0)+'°'}],
   stat:p=>[['|proj|','|a| cos θ'],['SCALE',Math.cos(p.th*Math.PI/180).toFixed(2)],['DOT','a · b']],
   draw(p){
     const th=p.th*Math.PI/180;
@@ -1001,7 +1002,7 @@ function hostOf(u){
     let last = segs.length ? segs[segs.length-1] : '';
     if(last.length > 20) last = last.slice(0,20) + '…';
     return host + (last ? ' · ' + last : '');
-  }catch(e){ return '원문'; }
+  }catch(e){ return 'source'; }
 }
 
 function setMode(m){
@@ -1012,8 +1013,8 @@ function setMode(m){
 function hintOn(){
   if(!hintEl) return;
   const coarse = matchMedia('(hover:none), (pointer:coarse)').matches;
-  if(mode === 'lab') hintEl.textContent = coarse ? '옆으로 끌어 회전 · 두 손가락으로 확대' : '끌어서 회전 · 휠로 확대';
-  else hintEl.textContent = coarse ? '옆으로 끌어 돌려보세요' : '끌어서 돌려보세요';
+  if(mode === 'lab') hintEl.textContent = coarse ? 'Drag sideways to rotate · pinch to zoom' : 'Drag to rotate · scroll to zoom';
+  else hintEl.textContent = coarse ? 'Drag sideways to turn it' : 'Drag to turn it';
   hintEl.classList.remove('gone');
   clearTimeout(hintTimer);
   hintTimer = setTimeout(()=>{ hintEl.classList.add('gone'); }, 6000);
@@ -1022,6 +1023,14 @@ function scrollToStage(){
   const y = stage.getBoundingClientRect().top + window.pageYOffset - 64;
   window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
 }
+function subOf(title, sub){
+  const n = t => String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const a = n(title), b = n(sub);
+  if(!b || b === a) return '';
+  const words = b.split(' ').filter(Boolean);
+  return words.every(w => (' ' + a + ' ').indexOf(' ' + w + ' ') >= 0) ? '' : sub;
+}
+
 function setHash(h){
   try{ history.replaceState(null, '', '#' + h); }catch(e){}
 }
@@ -1033,7 +1042,7 @@ function buildChips(){
     b.type = 'button';
     b.className = 'chip' + (i === curScene ? ' on' : '');
     b.innerHTML = '<span class="n">' + String(i+1).padStart(2,'0') + '</span>' +
-      '<span class="k">' + sc.ko + '</span><span class="e">' + sc.en + '</span>';
+      '<span class="k">' + sc.ko + '</span><span class="e">' + sc.cat + '</span>';
     b.addEventListener('click', ()=>{ userPicked = true; openScene(i, false); });
     chipsEl.appendChild(b);
   });
@@ -1080,7 +1089,7 @@ function renderSceneStats(){
 function renderSceneMeta(sc){
   mCat.textContent = sc.cat;
   mKo.textContent = sc.ko;
-  mEn.textContent = sc.en;
+  mEn.textContent = subOf(sc.ko, sc.en);
   mBody.innerHTML = '';
   mBody.append(el('p', null, sc.note));
 }
@@ -1090,14 +1099,14 @@ function renderFormulaMeta(f){
   const c = colOf(f.collection);
   const kicker = (f.subject || '') +
     (c.en ? ' · ' + c.en.toUpperCase() : '') +
-    ' · ' + (c.kind === 'reference' ? '핵심 공식' : 'COLLECTION ' + f.collection);
+    ' · ' + (c.kind === 'reference' ? 'CORE FORMULA' : 'COLLECTION ' + f.collection);
   mCat.textContent = kicker;
   mKo.textContent = f.title || '';
-  mEn.textContent = f.en || '';
+  mEn.textContent = subOf(f.title, f.en);
   mBody.innerHTML = '';
 
   const dl = el('dl','rows');
-  [['의미', f.meaning], ['적용 조건', f.conditions], ['예시', f.example]].forEach(row=>{
+  [['MEANING', f.meaning], ['CONDITIONS', f.conditions], ['EXAMPLE', f.example]].forEach(row=>{
     if(!row[1]) return;
     const d = el('div','row');
     d.append(el('dt', null, row[0]), el('dd', null, row[1]));
@@ -1109,7 +1118,7 @@ function renderFormulaMeta(f){
   const sources = (f.sources && f.sources.length) ? f.sources : (c.sources || []);
   if(sources.length){
     const box = el('div');
-    box.append(el('p','mini','참고 자료'));
+    box.append(el('p','mini','Sources'));
     const ul = el('ul','src');
     const seen = {};
     sources.slice(0,8).forEach(u=>{
@@ -1124,11 +1133,11 @@ function renderFormulaMeta(f){
     box.append(ul); extras.append(box);
   }
   if(f.added){
-    extras.append(el('p','stamp','자료 확인 '+f.added+' · 수치 예제는 학습용 계산이에요.'));
+    extras.append(el('p','stamp','Checked '+f.added+' · Numeric examples are teaching calculations.'));
   }
   SINGLES.filter(s=>s.formula === f.id).forEach(s=>{
     const d = el('details','reelnote');
-    d.append(el('summary', null, '릴스 설명 · ' + (s.en || f.en) + ' (English)'));
+    d.append(el('summary', null, 'Reel notes · ' + (s.en || f.en)));
     d.append(el('p', null, s.description || ''));
     extras.append(d);
   });
@@ -1220,7 +1229,7 @@ function openFormula(f, scroll){
     plateEq.className = 'pbig' + ((f.eq && f.eq.length > 42) ? ' long' : '');
     plateTitle.textContent = f.title || '';
     plateCap.textContent = f.meaning || '';
-    plateMeta.textContent = (f.subject || '').toUpperCase() + ' · COLLECTION ' + f.collection + ' · 3D 모델 없음';
+    plateMeta.textContent = (f.subject || '').toUpperCase() + ' · COLLECTION ' + f.collection + ' · NO 3D MODEL';
     calcEl.classList.remove('on');
     ctls.innerHTML = '';
     statsEl.innerHTML = '';
@@ -1269,7 +1278,7 @@ function cardEl(f){
   b.append(
     el('span','cid', f.id + (f.subject ? ' · ' + f.subject : '')),
     el('span','ct', f.title || ''),
-    el('span','ce', f.en || ''),
+    el('span','ce', subOf(f.title, f.en)),
     el('span','cq', f.eq || '')
   );
   if(hasLab(f)) b.append(el('span','cb','3D'));
@@ -1289,7 +1298,7 @@ function renderLibrary(){
   const end = Math.min(PAGE, list.length);
   for(let i=0;i<end;i++) gridEl.append(cardEl(list[i]));
   moreEl.hidden = end >= list.length;
-  moreEl.textContent = '더 보기 (' + (list.length - end) + ')';
+  moreEl.textContent = 'Show more (' + (list.length - end) + ')';
   emptyEl.hidden = list.length > 0;
   if(currentId) markCard(currentId);
 }
@@ -1316,7 +1325,7 @@ function buildSubjectChips(){
     });
     return b;
   };
-  subjChips.append(chip('전체', FORMULAS.length, ''));
+  subjChips.append(chip('All', FORMULAS.length, ''));
   order.forEach(s=> subjChips.append(chip(s, counts.get(s), s)));
   syncSubj();
 }
@@ -1331,7 +1340,7 @@ function buildCollectionSelect(){
   colSel.innerHTML = '';
   const all = document.createElement('option');
   all.value = '';
-  all.textContent = '모든 컬렉션 (' + COLLECTIONS.length + ')';
+  all.textContent = 'All collections (' + COLLECTIONS.length + ')';
   colSel.append(all);
   let group = null, groupName = null;
   COLLECTIONS.forEach(c=>{
@@ -1454,8 +1463,8 @@ pauseBtn.addEventListener('click', ()=>{
   paused = !paused;
   if(lab) lab.paused = paused;
   pauseBtn.textContent = paused ? '▶' : '❙❙';
-  pauseBtn.setAttribute('aria-label', paused ? '재생' : '일시정지');
-  pauseBtn.title = paused ? '재생' : '일시정지';
+  pauseBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+  pauseBtn.title = paused ? 'Play' : 'Pause';
 });
 modeBtns.forEach(b=>{
   b.addEventListener('click', ()=>{
@@ -1481,7 +1490,7 @@ moreEl.addEventListener('click', ()=>{
   const to = Math.min(from + PAGE, list.length);
   for(let i=from;i<to;i++) gridEl.append(cardEl(list[i]));
   moreEl.hidden = to >= list.length;
-  moreEl.textContent = '더 보기 (' + (list.length - to) + ')';
+  moreEl.textContent = 'Show more (' + (list.length - to) + ')';
   if(currentId) markCard(currentId);
 });
 
@@ -1538,7 +1547,7 @@ function boot(){
   document.getElementById('hsL').textContent = LAB_COUNT;
   libTotal.textContent = FORMULAS.length;
   libCount.textContent = FORMULAS.length;
-  libTitle.textContent = 'FORMULA LIBRARY · ' + FORMULAS.length + ' 공식';
+  libTitle.textContent = 'FORMULA LIBRARY · ' + FORMULAS.length + ' FORMULAS';
   pauseBtn.textContent = paused ? '▶' : '❙❙';
   buildChips();
   buildSubjectChips();
@@ -1550,7 +1559,7 @@ function boot(){
 }
 window.addEventListener('error', function(){
   const el = document.getElementById('hint');
-  if(el){ el.textContent = '화면을 그리는 중 문제가 생겼어요'; el.classList.remove('gone'); }
+  if(el){ el.textContent = 'Something went wrong while drawing the scene.'; el.classList.remove('gone'); }
 });
 if(document.readyState === 'complete' || document.readyState === 'interactive') boot();
 else window.addEventListener('DOMContentLoaded', boot);
