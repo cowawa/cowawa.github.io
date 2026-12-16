@@ -355,6 +355,10 @@
     .filters{gap:8px}
     .selwrap{flex:1 1 100%}
   }
+  /* on touch screens let a vertical swipe scroll the page instead of getting stuck on the stage */
+  @media (hover:none), (pointer:coarse){
+    .stage{touch-action:pan-y}
+  }
   @media (min-width:820px){
     html[data-wide] .hero{display:grid;grid-template-columns:1fr;gap:0}
     .stage{height:min(62vh,600px)}
@@ -1000,7 +1004,9 @@ function setMode(m){
 }
 function hintOn(){
   if(!hintEl) return;
-  hintEl.textContent = (mode === 'lab') ? '끌어서 회전 · 휠/두 손가락으로 확대' : '끌어서 돌려보세요';
+  const coarse = matchMedia('(hover:none), (pointer:coarse)').matches;
+  if(mode === 'lab') hintEl.textContent = coarse ? '옆으로 끌어 회전 · 두 손가락으로 확대' : '끌어서 회전 · 휠로 확대';
+  else hintEl.textContent = coarse ? '옆으로 끌어 돌려보세요' : '끌어서 돌려보세요';
   hintEl.classList.remove('gone');
   clearTimeout(hintTimer);
   hintTimer = setTimeout(()=>{ hintEl.classList.add('gone'); }, 6000);
