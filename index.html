@@ -990,10 +990,17 @@ function fmtLab(v, unit){
 function hostOf(u){
   try{
     const url = new URL(u);
-    const parts = url.pathname.split('/').filter(Boolean);
-    let last = parts.length ? parts[parts.length-1].replace(/\.[a-z0-9]+$/i,'') : '';
-    if(last.length > 22) last = last.slice(0,22) + '…';
-    return url.hostname.replace(/^www\./,'') + (last ? ' · ' + last : '');
+    const host = url.hostname.replace(/^www\./,'');
+    let segs = url.pathname.split('/').filter(Boolean).map(s=>{
+      try{ return decodeURIComponent(s); }catch(e){ return s; }
+    });
+    const junk = /^[0-9a-f]{10,}/i;
+    const generic = ['resources','pages','courses','books','html','en','index','wiki','public'];
+    while(segs.length && (junk.test(segs[segs.length-1]) || /\.(pdf|html?|php|mp4|png)$/i.test(segs[segs.length-1]))) segs.pop();
+    while(segs.length && generic.indexOf(segs[segs.length-1].toLowerCase()) >= 0) segs.pop();
+    let last = segs.length ? segs[segs.length-1] : '';
+    if(last.length > 20) last = last.slice(0,20) + '…';
+    return host + (last ? ' · ' + last : '');
   }catch(e){ return '원문'; }
 }
 
@@ -1104,9 +1111,13 @@ function renderFormulaMeta(f){
     const box = el('div');
     box.append(el('p','mini','참고 자료'));
     const ul = el('ul','src');
+    const seen = {};
     sources.slice(0,8).forEach(u=>{
       const li = el('li');
-      const a = el('a', null, hostOf(u) + ' ↗');
+      let label = hostOf(u);
+      seen[label] = (seen[label] || 0) + 1;
+      if(seen[label] > 1) label += ' · ' + seen[label];
+      const a = el('a', null, label + ' ↗');
       a.href = u; a.target = '_blank'; a.rel = 'noopener';
       li.append(a); ul.append(li);
     });
