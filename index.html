@@ -1097,8 +1097,9 @@ function renderSceneMeta(sc){
 /* ---------- formula detail ---------- */
 function renderFormulaMeta(f){
   const c = colOf(f.collection);
+  const dupEn = c.en && c.en.trim().toLowerCase() === (f.subject || '').trim().toLowerCase();
   const kicker = (f.subject || '') +
-    (c.en ? ' · ' + c.en.toUpperCase() : '') +
+    (c.en && !dupEn ? ' · ' + c.en.toUpperCase() : '') +
     ' · ' + (c.kind === 'reference' ? 'CORE FORMULA' : 'COLLECTION ' + f.collection);
   mCat.textContent = kicker;
   mKo.textContent = f.title || '';
