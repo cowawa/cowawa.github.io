@@ -80,6 +80,7 @@
     display:inline-flex;align-items:center;gap:8px;margin-top:18px;text-decoration:none;
     color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 18px;
     font-size:12.5px;letter-spacing:.03em;transition:border-color .2s,color .2s;
+    width:fit-content;justify-self:start;align-self:start;
   }
   .jump:hover{border-color:rgba(232,184,75,.6);color:var(--gold)}
 
@@ -112,8 +113,9 @@
     color:var(--ink);word-break:break-word;
   }
   #plate .pbig.long{font-size:clamp(13px,3.4vw,19px);line-height:1.6}
-  #plate .pcap{margin:16px 0 0;font-size:12px;line-height:1.65;letter-spacing:.02em;color:var(--muted)}
-  #plate .pmeta{margin:18px 0 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--gold)}
+  #plate .ptitle{margin:16px 0 0;font-family:'Hahmlet',serif;font-size:clamp(14px,3.8vw,18px);color:var(--ink)}
+  #plate .pcap{margin:10px auto 0;max-width:560px;font-size:12px;line-height:1.7;letter-spacing:.02em;color:var(--muted)}
+  #plate .pmeta{margin:0 0 18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--gold)}
   .stage[data-mode="lab"] #cv{display:none}
   .stage[data-mode="lab"] #cvLab{display:block}
   .stage[data-mode="plate"] #cv{display:none}
@@ -122,6 +124,7 @@
   .stage[data-mode="plate"] #hint,
   .stage[data-mode="plate"] .reset,
   .stage[data-mode="plate"] .pause,
+  .stage[data-mode="plate"] .hud .live,
   .stage[data-mode="plate"] .fml{display:none}
 
   .hud{
@@ -390,9 +393,10 @@
       <canvas id="cvLab"></canvas>
       <div id="plate">
         <div>
-          <p class="pbig" id="plateEq"></p>
-          <p class="pcap" id="plateCap"></p>
           <p class="pmeta" id="plateMeta"></p>
+          <p class="pbig" id="plateEq"></p>
+          <p class="ptitle" id="plateTitle"></p>
+          <p class="pcap" id="plateCap"></p>
         </div>
       </div>
       <div class="hud"><span class="live"><i></i>LIVE</span><span id="hudName">GAUSS'S LAW</span></div>
@@ -941,6 +945,7 @@ const calcNote = document.getElementById('calcNote');
 const plateEq = document.getElementById('plateEq');
 const plateCap = document.getElementById('plateCap');
 const plateMeta = document.getElementById('plateMeta');
+const plateTitle = document.getElementById('plateTitle');
 const pauseBtn = document.getElementById('pauseBtn');
 const resetEl = document.getElementById('reset');
 const gridEl = document.getElementById('grid');
@@ -979,7 +984,13 @@ function fmtLab(v, unit){
   return n.toFixed(2) + (unit ? ' ' + unit : '');
 }
 function hostOf(u){
-  try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return '원문'; }
+  try{
+    const url = new URL(u);
+    const parts = url.pathname.split('/').filter(Boolean);
+    let last = parts.length ? parts[parts.length-1].replace(/\.[a-z0-9]+$/i,'') : '';
+    if(last.length > 22) last = last.slice(0,22) + '…';
+    return url.hostname.replace(/^www\./,'') + (last ? ' · ' + last : '');
+  }catch(e){ return '원문'; }
 }
 
 function setMode(m){
@@ -1124,8 +1135,13 @@ function renderLabControls(f, cfg){
   const out = el('b', null, fmtLab(val, unit));
   head.append(el('span', null, name), out);
   const inp = document.createElement('input');
-  inp.type = 'range'; inp.min = min; inp.max = max; inp.step = (max-min)/200; inp.value = val;
+  inp.type = 'range'; inp.min = min; inp.max = max; inp.value = val;
+  const span = max - min;
+  inp.step = span >= 20 ? 1 : (span >= 2 ? 0.05 : span/200);
   inp.setAttribute('aria-label', name);
+  const start = parseFloat(inp.value);
+  lab.value = start;
+  out.textContent = fmtLab(start, unit);
   inp.addEventListener('input', ()=>{
     const v = parseFloat(inp.value);
     lab.value = v;
@@ -1184,12 +1200,12 @@ function openFormula(f, scroll){
     setMode('plate');
     plateEq.textContent = f.eq || '';
     plateEq.className = 'pbig' + ((f.eq && f.eq.length > 42) ? ' long' : '');
-    plateCap.textContent = '이 공식은 손으로 돌리는 3D 모델이 없어요. 아래에서 의미와 적용 조건을 확인하세요.';
-    plateMeta.textContent = (f.subject || '').toUpperCase() + ' · COLLECTION ' + f.collection;
+    plateTitle.textContent = f.title || '';
+    plateCap.textContent = f.meaning || '';
+    plateMeta.textContent = (f.subject || '').toUpperCase() + ' · COLLECTION ' + f.collection + ' · 3D 모델 없음';
     calcEl.classList.remove('on');
     ctls.innerHTML = '';
     statsEl.innerHTML = '';
-    statsEl.append(statEl('EQUATION', f.id), statEl('COLLECTION', f.collection));
   }
   hudName.textContent = (f.en || '').toUpperCase();
   fmlEl.textContent = f.eq || '';

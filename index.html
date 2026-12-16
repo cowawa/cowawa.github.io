@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060f15">
 <title>수식은 끝내 모습을 드러냈다</title>
+<meta name="description" content="코와와의 3D 수식 공식집. 180개 공식, 24개 컬렉션, 26개 인터랙티브 3D 실험을 직접 돌려보세요.">
 <style>
   :root{
     --bg:#060f15;
@@ -17,6 +18,7 @@
     --mono:'Barlow Condensed', 'Pretendard', system-ui, sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
   body{
     font-family:'Pretendard', system-ui, -apple-system, sans-serif;
@@ -70,6 +72,17 @@
   .sub{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
   .sub .dim{color:var(--muted)}
   .sub2{margin:8px 0 0;font-size:13.5px;line-height:1.7;color:var(--muted)}
+  .hstats{display:flex;flex-wrap:wrap;gap:14px 30px;margin:20px 0 0}
+  .hstats div{display:flex;flex-direction:column;gap:2px}
+  .hstats b{font-family:var(--mono);font-size:21px;font-weight:500;color:var(--gold);letter-spacing:.02em;line-height:1}
+  .hstats small{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--muted)}
+  .jump{
+    display:inline-flex;align-items:center;gap:8px;margin-top:18px;text-decoration:none;
+    color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 18px;
+    font-size:12.5px;letter-spacing:.03em;transition:border-color .2s,color .2s;
+    width:fit-content;justify-self:start;align-self:start;
+  }
+  .jump:hover{border-color:rgba(232,184,75,.6);color:var(--gold)}
 
   /* ---------- stage ---------- */
   .stagewrap{margin-top:22px}
@@ -86,13 +99,42 @@
   }
   .stage.grabbing{cursor:grabbing}
   canvas{display:block;width:100%;height:100%}
+  #cv{position:absolute;left:0;top:0}
+  #cvLab{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
+  #plate{
+    position:absolute;inset:0;display:none;place-items:center;padding:30px 24px;text-align:center;
+    background:
+      linear-gradient(to bottom, transparent calc(100% - 1px), rgba(111,211,214,.07) calc(100% - 1px)) 0 0/100% 46px,
+      linear-gradient(to right, transparent calc(100% - 1px), rgba(111,211,214,.07) calc(100% - 1px)) 0 0/46px 100%;
+  }
+  #plate .pbig{
+    margin:0;font-family:'Bodoni Moda','Hahmlet',serif;
+    font-size:clamp(17px,4.8vw,30px);line-height:1.45;letter-spacing:.01em;
+    color:var(--ink);word-break:break-word;
+  }
+  #plate .pbig.long{font-size:clamp(13px,3.4vw,19px);line-height:1.6}
+  #plate .ptitle{margin:16px 0 0;font-family:'Hahmlet',serif;font-size:clamp(14px,3.8vw,18px);color:var(--ink)}
+  #plate .pcap{margin:10px auto 0;max-width:560px;font-size:12px;line-height:1.7;letter-spacing:.02em;color:var(--muted)}
+  #plate .pmeta{margin:0 0 18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--gold)}
+  .stage[data-mode="lab"] #cv{display:none}
+  .stage[data-mode="lab"] #cvLab{display:block}
+  .stage[data-mode="plate"] #cv{display:none}
+  .stage[data-mode="plate"] #plate{display:grid}
+  .stage[data-mode="plate"]{cursor:default;touch-action:auto}
+  .stage[data-mode="plate"] #hint,
+  .stage[data-mode="plate"] .reset,
+  .stage[data-mode="plate"] .pause,
+  .stage[data-mode="plate"] .hud .live,
+  .stage[data-mode="plate"] .fml{display:none}
+
   .hud{
     position:absolute;left:16px;right:16px;top:14px;
-    display:flex;justify-content:space-between;align-items:center;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
     font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--muted);
     pointer-events:none;
   }
-  .hud .live{display:flex;align-items:center;gap:6px;color:var(--gold)}
+  .hud #hudName{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hud .live{display:flex;align-items:center;gap:6px;color:var(--gold);flex:0 0 auto}
   .hud .live i{
     width:5px;height:5px;border-radius:50%;background:var(--gold);
     box-shadow:0 0 8px var(--gold);animation:pulse 2.4s ease-in-out infinite;
@@ -104,8 +146,9 @@
     font-family:'Bodoni Moda','Hahmlet',serif;font-size:clamp(15px,4.4vw,22px);
     letter-spacing:.01em;color:var(--ink);
     text-shadow:0 2px 24px rgba(6,15,21,.9);
-    pointer-events:none;
+    pointer-events:none;word-break:break-word;
   }
+  .fml.long{font-size:clamp(11.5px,3.1vw,16px);line-height:1.5}
   .fml span{color:var(--gold)}
   .fml sub{font-size:.6em;vertical-align:-.18em}
   #hint{
@@ -113,23 +156,32 @@
     font-size:11.5px;letter-spacing:.04em;color:var(--muted);
     border:1px solid var(--line);border-radius:999px;padding:7px 14px;
     background:rgba(6,15,21,.6);backdrop-filter:blur(6px);
-    transition:opacity .6s;pointer-events:none;white-space:nowrap;
+    transition:opacity .6s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 110px);
+    overflow:hidden;text-overflow:ellipsis;
   }
   #hint.gone{opacity:0}
-  .reset{
-    position:absolute;right:12px;bottom:52px;
+  .reset,.pause{
+    position:absolute;right:12px;
     width:34px;height:34px;border-radius:50%;
     border:1px solid var(--line);background:rgba(6,15,21,.55);
     color:var(--muted);font-size:15px;line-height:1;
     display:grid;place-items:center;cursor:pointer;
     backdrop-filter:blur(6px);
   }
-  .reset:hover{color:var(--gold);border-color:rgba(232,184,75,.5)}
+  .reset{bottom:52px}
+  .pause{bottom:94px;font-size:11px}
+  .reset:hover,.pause:hover{color:var(--gold);border-color:rgba(232,184,75,.5)}
+  .modes{position:absolute;right:12px;top:42px;display:none;gap:6px;z-index:3}
+  .stage[data-mode="lab"] .modes{display:flex}
+  .modes button{
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+    border:1px solid var(--line);background:rgba(6,15,21,.55);color:var(--muted);
+    border-radius:999px;padding:6px 11px;cursor:pointer;backdrop-filter:blur(6px);
+  }
+  .modes button.sel{background:var(--gold);border-color:var(--gold);color:#08161e}
 
   /* ---------- controls + stats ---------- */
-  .under{
-    display:flex;flex-direction:column;gap:14px;margin-top:14px;
-  }
+  .under{display:flex;flex-direction:column;gap:14px;margin-top:14px}
   .ctls{display:flex;flex-wrap:wrap;gap:12px}
   .slider{flex:1 1 190px;min-width:0}
   .slider .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
@@ -148,6 +200,12 @@
   input[type=range]::-moz-range-track{height:2px;background:rgba(232,184,75,.6)}
   input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--gold);border-radius:50%;background:var(--ink)}
 
+  .calc{display:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(111,211,214,.05)}
+  .calc.on{display:block}
+  .calc .lbl{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--gold);margin-bottom:7px}
+  .calc .res{font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#a9e7e2;word-break:break-word}
+  .calc .cnote{margin:9px 0 0;font-size:11.5px;line-height:1.7;color:var(--muted)}
+
   .stats{display:flex;flex-wrap:wrap;gap:10px 26px;padding-top:2px}
   .stat{display:flex;flex-direction:column;gap:3px;min-width:0}
   .stat small{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--muted)}
@@ -159,6 +217,24 @@
   .meta h2{font-family:'Hahmlet',serif;font-weight:300;font-size:clamp(22px,6vw,30px);margin:0 0 4px}
   .meta .en{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--muted);margin:0 0 12px}
   .meta p{margin:0;font-size:14px;line-height:1.75;color:#c9d2d6}
+  .rows{display:grid;gap:13px;margin:14px 0 0}
+  .rows .row dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--gold);margin:0 0 4px}
+  .rows .row dd{margin:0;font-size:14px;line-height:1.75;color:#c9d2d6}
+  .extras{margin-top:18px;display:grid;gap:12px}
+  .mini{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--gold);margin:0 0 8px}
+  .src{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+  .src a{
+    font-size:11.5px;color:var(--muted);text-decoration:none;
+    border:1px solid var(--line);border-radius:999px;padding:6px 11px;
+  }
+  .src a:hover{color:var(--gold);border-color:rgba(232,184,75,.45)}
+  .stamp{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--muted);line-height:1.7}
+  details.reelnote{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+  details.reelnote summary{cursor:pointer;font-size:12px;letter-spacing:.02em;color:var(--muted);list-style:none}
+  details.reelnote summary::-webkit-details-marker{display:none}
+  details.reelnote summary::before{content:"+ ";color:var(--gold)}
+  details.reelnote[open] summary::before{content:"– "}
+  details.reelnote p{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:#c2ccd1;white-space:pre-wrap}
 
   /* ---------- picker ---------- */
   .picker{margin-top:34px}
@@ -173,6 +249,7 @@
     border:1px solid var(--line);background:rgba(255,255,255,.02);
     color:var(--ink);border-radius:14px;padding:12px 16px;min-width:132px;
     text-align:left;cursor:pointer;transition:border-color .2s, background .2s, transform .2s;
+    font-family:inherit;
   }
   .chip .n{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--muted)}
   .chip .k{display:block;font-size:14px;margin-top:6px}
@@ -180,6 +257,74 @@
   .chip:hover{border-color:rgba(232,184,75,.4)}
   .chip.on{border-color:rgba(232,184,75,.75);background:rgba(232,184,75,.08)}
   .chip.on .n{color:var(--gold)}
+  .chips.sm{padding-bottom:6px;scroll-snap-type:none}
+  .chip.sm{min-width:0;padding:8px 13px;border-radius:999px;display:flex;align-items:center;gap:7px}
+  .chip.sm .k{margin:0;font-size:12px;white-space:nowrap}
+  .chip.sm .cnt{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+  .chip.sm.on .cnt{color:var(--gold)}
+
+  /* ---------- library ---------- */
+  .library{margin-top:46px;scroll-margin-top:70px}
+  .libhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .libhead .plabel{margin:0}
+  .libcount{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin:0}
+  .libcount b{color:var(--gold);font-weight:500}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  .searchbox{position:relative;flex:1 1 240px;min-width:0;display:block}
+  .searchbox .lens{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+  .searchbox input{
+    width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px 12px 38px;outline:none;transition:border-color .2s;
+    -webkit-appearance:none;appearance:none;
+  }
+  .searchbox input::placeholder{color:#6d818d}
+  .searchbox input:focus{border-color:rgba(232,184,75,.55)}
+  .selwrap{position:relative;flex:0 1 250px;min-width:0}
+  .selwrap select{
+    appearance:none;-webkit-appearance:none;width:100%;font-family:inherit;font-size:13px;color:var(--ink);
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;
+    padding:12px 34px 12px 14px;outline:none;cursor:pointer;
+  }
+  .selwrap select:focus{border-color:rgba(232,184,75,.55)}
+  .selwrap option,.selwrap optgroup{background:#0a1c26;color:var(--ink)}
+  .selwrap::after{content:"▾";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:11px}
+  .switch{
+    display:inline-flex;align-items:center;gap:9px;font-size:12px;color:var(--ink);cursor:pointer;
+    user-select:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;
+    background:rgba(255,255,255,.02);position:relative;
+  }
+  .switch input{position:absolute;opacity:0;pointer-events:none}
+  .switch .track{width:30px;height:17px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .2s;flex:0 0 auto}
+  .switch .track::after{content:"";position:absolute;left:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#8fa3ad;transition:transform .2s,background .2s}
+  .switch input:checked + .track{background:rgba(232,184,75,.9)}
+  .switch input:checked + .track::after{transform:translateX(13px);background:#08161e}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;margin-top:16px}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;
+    font-family:inherit;color:var(--ink);background:rgba(255,255,255,.02);
+    border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+    transition:border-color .2s,background .2s,transform .12s;
+  }
+  .card:hover{border-color:rgba(232,184,75,.42);background:rgba(232,184,75,.055)}
+  .card:active{transform:scale(.995)}
+  .card.on{border-color:rgba(232,184,75,.85);background:rgba(232,184,75,.1)}
+  .card .cid{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--muted);padding-right:34px}
+  .card.on .cid{color:rgba(232,184,75,.85)}
+  .card .ct{font-size:14.5px;line-height:1.3;margin-top:2px}
+  .card .ce{font-size:10.5px;letter-spacing:.03em;color:var(--muted)}
+  .card .cq{font-family:var(--mono);font-size:11.5px;color:#9ad3d1;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .cb{
+    position:absolute;right:11px;top:11px;font-family:var(--mono);font-size:8.5px;
+    letter-spacing:.14em;color:#08161e;background:var(--gold);border-radius:999px;padding:2px 7px;
+  }
+  .more{
+    display:block;width:100%;margin-top:14px;padding:14px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.02);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer;
+    transition:border-color .2s,color .2s;
+  }
+  .more:hover{border-color:rgba(232,184,75,.45);color:var(--gold)}
+  .empty{margin:18px 0 0;font-size:13px;color:var(--muted);text-align:center;padding:26px 0}
 
   /* ---------- closing ---------- */
   .close{
@@ -204,6 +349,12 @@
   footer a{color:var(--muted);text-decoration:none}
   footer a:hover{color:var(--gold)}
 
+  @media (max-width:479px){
+    .grid{grid-template-columns:1fr}
+    .hstats{gap:12px 22px}
+    .filters{gap:8px}
+    .selwrap{flex:1 1 100%}
+  }
   @media (min-width:820px){
     html[data-wide] .hero{display:grid;grid-template-columns:1fr;gap:0}
     .stage{height:min(62vh,600px)}
@@ -228,18 +379,43 @@
     <h1>Equations finally<br><em>took shape.</em></h1>
     <p class="sub">수식은 끝내 모습을 드러냈다.</p>
     <p class="sub2">종이 위의 기호가 공간이 되는 순간.<br>끌어서 돌리고, 벌려서 들여다보세요.</p>
+    <div class="hstats">
+      <div><b id="hsF">180</b><small>FORMULAS</small></div>
+      <div><b id="hsC">24</b><small>COLLECTIONS</small></div>
+      <div><b id="hsL">26</b><small>3D LABS</small></div>
+    </div>
+    <a class="jump" href="#library">공식 전체 보기 ↓</a>
   </section>
 
   <section class="stagewrap">
-    <div class="stage" id="stage">
+    <div class="stage" id="stage" data-mode="scene">
       <canvas id="cv"></canvas>
+      <canvas id="cvLab"></canvas>
+      <div id="plate">
+        <div>
+          <p class="pmeta" id="plateMeta"></p>
+          <p class="pbig" id="plateEq"></p>
+          <p class="ptitle" id="plateTitle"></p>
+          <p class="pcap" id="plateCap"></p>
+        </div>
+      </div>
       <div class="hud"><span class="live"><i></i>LIVE</span><span id="hudName">GAUSS'S LAW</span></div>
+      <div class="modes" id="modes">
+        <button type="button" data-m="3" class="sel" aria-pressed="true">3D</button>
+        <button type="button" data-m="2" aria-pressed="false">2D</button>
+      </div>
       <div id="hint">끌어서 돌려보세요</div>
-      <button class="reset" id="reset" aria-label="시점 초기화">⟲</button>
+      <button class="pause" id="pauseBtn" aria-label="일시정지" title="일시정지">❙❙</button>
+      <button class="reset" id="reset" aria-label="시점 초기화" title="시점 초기화">⟲</button>
       <div class="fml" id="fml"></div>
     </div>
     <div class="under">
       <div class="ctls" id="ctls"></div>
+      <div class="calc" id="calc">
+        <span class="lbl">LIVE CALCULATION</span>
+        <div class="res" id="calcRes"></div>
+        <p class="cnote" id="calcNote"></p>
+      </div>
       <div class="stats" id="stats"></div>
     </div>
   </section>
@@ -248,12 +424,31 @@
     <p class="cat" id="mCat"></p>
     <h2 id="mKo"></h2>
     <p class="en" id="mEn"></p>
-    <p id="mNote"></p>
+    <div id="mBody"></div>
   </section>
 
   <section class="picker">
-    <p class="plabel">PICK A SHAPE</p>
+    <p class="plabel">SIGNATURE SCENES · 손으로 만든 여덟 장면</p>
     <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="library" id="library">
+    <div class="libhead">
+      <p class="plabel" id="libTitle">FORMULA LIBRARY</p>
+      <p class="libcount"><b id="libCount">180</b> / <span id="libTotal">180</span> 개</p>
+    </div>
+    <div class="filters">
+      <label class="searchbox">
+        <span class="lens">⌕</span>
+        <input id="q" type="search" placeholder="공식·의미·과목으로 검색 (예: 정사영, 임피던스, ∇)" autocomplete="off" spellcheck="false" aria-label="공식 검색">
+      </label>
+      <div class="selwrap"><select id="colSel" aria-label="컬렉션 선택"></select></div>
+      <label class="switch"><input type="checkbox" id="onlyModel"><span class="track"></span><span>3D 모델만</span></label>
+    </div>
+    <div class="chips sm" id="subjChips"></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>조건에 맞는 공식이 없어요. 다른 말로 검색해 보세요.</p>
+    <button type="button" class="more" id="more" hidden>더 보기</button>
   </section>
 
   <section class="close">
@@ -268,9 +463,19 @@
   </footer>
 </div>
 
+<script src="catalog.js"></script>
+<script src="visuals.js"></script>
 <script>
 (function(){
 "use strict";
+
+/* ================= data ================= */
+const CAT = window.CATALOG || {collections:[], formulas:[], singles:[], updated:''};
+const LAB = window.LAB_CONFIG || {};
+const COLLECTIONS = (CAT.collections || []).slice();
+const FORMULAS = (CAT.formulas || []).slice();
+const SINGLES = (CAT.singles || []).slice();
+const colOf = id => COLLECTIONS.find(c => c.id === id) || {id:id, subject:'', en:'', sources:[]};
 
 /* ================= math ================= */
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
@@ -698,178 +903,639 @@ const SCENES=[
 }
 ];
 
-/* ================= state & UI ================= */
-let cur=0, userPicked=false;
-const stage=document.getElementById('stage');
-const hintEl=document.getElementById('hint');
-const fmlEl=document.getElementById('fml');
-const hudName=document.getElementById('hudName');
-const ctls=document.getElementById('ctls');
-const statsEl=document.getElementById('stats');
-const chipsEl=document.getElementById('chips');
-const mCat=document.getElementById('mCat');
-const mKo=document.getElementById('mKo');
-const mEn=document.getElementById('mEn');
-const mNote=document.getElementById('mNote');
 
+/* ================= interactive 3D lab (26 models) ================= */
+const cvLab = document.getElementById('cvLab');
+let lab = null;
+(function makeLab(){
+  if(!window.VisualLab || !window.LAB_CONFIG) return;
+  try{
+    /* zoom support (wheel / pinch) on top of the original projection */
+    const P0 = window.VisualLab.prototype.P;
+    window.VisualLab.prototype.P = function(a){
+      const q = P0.call(this, a);
+      const z = this.zoom || 1;
+      if(z === 1) return q;
+      return [this.W/2 + (q[0]-this.W/2)*z, this.H*.54 + (q[1]-this.H*.54)*z];
+    };
+    lab = new window.VisualLab(cvLab, 'cross', 60);
+    lab.active = false;
+    lab.zoom = 1;
+  }catch(err){ lab = null; }
+})();
+
+const hasLab = f => !!(f && f.model && LAB[f.model] && lab);
+const LAB_COUNT = FORMULAS.filter(hasLab).length;
+
+/* ================= state & UI ================= */
+const stage = document.getElementById('stage');
+const hintEl = document.getElementById('hint');
+const fmlEl = document.getElementById('fml');
+const hudName = document.getElementById('hudName');
+const ctls = document.getElementById('ctls');
+const statsEl = document.getElementById('stats');
+const chipsEl = document.getElementById('chips');
+const mCat = document.getElementById('mCat');
+const mKo = document.getElementById('mKo');
+const mEn = document.getElementById('mEn');
+const mBody = document.getElementById('mBody');
+const calcEl = document.getElementById('calc');
+const calcRes = document.getElementById('calcRes');
+const calcNote = document.getElementById('calcNote');
+const plateEq = document.getElementById('plateEq');
+const plateCap = document.getElementById('plateCap');
+const plateMeta = document.getElementById('plateMeta');
+const plateTitle = document.getElementById('plateTitle');
+const pauseBtn = document.getElementById('pauseBtn');
+const resetEl = document.getElementById('reset');
+const gridEl = document.getElementById('grid');
+const moreEl = document.getElementById('more');
+const emptyEl = document.getElementById('empty');
+const libCount = document.getElementById('libCount');
+const libTotal = document.getElementById('libTotal');
+const libTitle = document.getElementById('libTitle');
+const subjChips = document.getElementById('subjChips');
+const colSel = document.getElementById('colSel');
+const qEl = document.getElementById('q');
+const onlyModelEl = document.getElementById('onlyModel');
+const modeBtns = Array.prototype.slice.call(document.querySelectorAll('#modes button'));
+
+let mode = 'scene';
+let curScene = 0;
+let currentId = null;
+let userPicked = false;
+let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hintTimer = 0;
+let lastRes = '', lastNote = '';
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text !== undefined && text !== null) n.textContent = text;
+  return n;
+}
+function statEl(k, v){
+  const d = el('div','stat');
+  d.append(el('small', null, k), el('b', null, v));
+  return d;
+}
+function fmtLab(v, unit){
+  const n = Number(v);
+  return n.toFixed(2) + (unit ? ' ' + unit : '');
+}
+function hostOf(u){
+  try{
+    const url = new URL(u);
+    const parts = url.pathname.split('/').filter(Boolean);
+    let last = parts.length ? parts[parts.length-1].replace(/\.[a-z0-9]+$/i,'') : '';
+    if(last.length > 22) last = last.slice(0,22) + '…';
+    return url.hostname.replace(/^www\./,'') + (last ? ' · ' + last : '');
+  }catch(e){ return '원문'; }
+}
+
+function setMode(m){
+  mode = m;
+  stage.dataset.mode = m;
+  if(m !== 'lab' && lab) lab.active = false;
+}
+function hintOn(){
+  if(!hintEl) return;
+  hintEl.textContent = (mode === 'lab') ? '끌어서 회전 · 휠/두 손가락으로 확대' : '끌어서 돌려보세요';
+  hintEl.classList.remove('gone');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(()=>{ hintEl.classList.add('gone'); }, 6000);
+}
+function scrollToStage(){
+  const y = stage.getBoundingClientRect().top + window.pageYOffset - 64;
+  window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
+}
+function setHash(h){
+  try{ history.replaceState(null, '', '#' + h); }catch(e){}
+}
+
+/* ---------- signature scenes ---------- */
 function buildChips(){
   SCENES.forEach((sc,i)=>{
-    const b=document.createElement('button');
-    b.className='chip'+(i===cur?' on':'');
-    b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span>'+
-      '<span class="k">'+sc.ko+'</span><span class="e">'+sc.en+'</span>';
-    b.addEventListener('click',()=>{userPicked=true;select(i);});
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (i === curScene ? ' on' : '');
+    b.innerHTML = '<span class="n">' + String(i+1).padStart(2,'0') + '</span>' +
+      '<span class="k">' + sc.ko + '</span><span class="e">' + sc.en + '</span>';
+    b.addEventListener('click', ()=>{ userPicked = true; openScene(i, false); });
     chipsEl.appendChild(b);
   });
 }
-
-function renderControls(){
-  const sc=SCENES[cur];
-  ctls.innerHTML='';
-  const frag=document.createDocumentFragment();
+function markChips(i){
+  Array.prototype.forEach.call(chipsEl.children, (c,k)=>{
+    c.classList.toggle('on', k === i);
+    c.setAttribute('aria-pressed', String(k === i));
+  });
+  if(i >= 0 && userPicked && chipsEl.children[i]){
+    chipsEl.children[i].scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+  }
+}
+function renderSceneControls(){
+  const sc = SCENES[curScene];
+  ctls.innerHTML = '';
+  const frag = document.createDocumentFragment();
   sc.params.forEach(pm=>{
-    const wrap=document.createElement('label');
-    wrap.className='slider';
-    const head=document.createElement('div');
-    head.className='head';
-    const nm=document.createElement('span'); nm.textContent=pm.label;
-    const val=document.createElement('b'); val.textContent=pm.fmt(pm.value);
-    head.appendChild(nm); head.appendChild(val);
-    const inp=document.createElement('input');
-    inp.type='range'; inp.min=pm.min; inp.max=pm.max; inp.step=pm.step; inp.value=pm.value;
-    inp.addEventListener('input',()=>{
-      pm.value=parseFloat(inp.value);
-      val.textContent=pm.fmt(pm.value);
-      renderStats();
+    const wrap = el('label','slider');
+    const head = el('div','head');
+    const val = el('b', null, pm.fmt(pm.value));
+    head.append(el('span', null, pm.label), val);
+    const inp = document.createElement('input');
+    inp.type = 'range'; inp.min = pm.min; inp.max = pm.max; inp.step = pm.step; inp.value = pm.value;
+    inp.setAttribute('aria-label', pm.label);
+    inp.addEventListener('input', ()=>{
+      pm.value = parseFloat(inp.value);
+      val.textContent = pm.fmt(pm.value);
+      renderSceneStats();
     });
-    wrap.appendChild(head); wrap.appendChild(inp);
+    wrap.append(head, inp);
     frag.appendChild(wrap);
   });
   ctls.appendChild(frag);
-  renderStats();
+  renderSceneStats();
 }
-function renderStats(){
-  const sc=SCENES[cur];
-  const p={};
-  sc.params.forEach(pm=>{p[pm.key]=pm.value;});
-  statsEl.innerHTML='';
-  sc.stat(p).forEach(s=>{
-    const d=document.createElement('div');
-    d.className='stat';
-    const a=document.createElement('small'); a.textContent=s[0];
-    const b=document.createElement('b'); b.textContent=s[1];
-    d.appendChild(a); d.appendChild(b);
-    statsEl.appendChild(d);
+function renderSceneStats(){
+  const sc = SCENES[curScene];
+  const p = {};
+  sc.params.forEach(pm=>{ p[pm.key] = pm.value; });
+  statsEl.innerHTML = '';
+  sc.stat(p).forEach(s=>{ statsEl.append(statEl(s[0], s[1])); });
+}
+function renderSceneMeta(sc){
+  mCat.textContent = sc.cat;
+  mKo.textContent = sc.ko;
+  mEn.textContent = sc.en;
+  mBody.innerHTML = '';
+  mBody.append(el('p', null, sc.note));
+}
+
+/* ---------- formula detail ---------- */
+function renderFormulaMeta(f){
+  const c = colOf(f.collection);
+  const kicker = (f.subject || '') +
+    (c.en ? ' · ' + c.en.toUpperCase() : '') +
+    ' · ' + (c.kind === 'reference' ? '핵심 공식' : 'COLLECTION ' + f.collection);
+  mCat.textContent = kicker;
+  mKo.textContent = f.title || '';
+  mEn.textContent = f.en || '';
+  mBody.innerHTML = '';
+
+  const dl = el('dl','rows');
+  [['의미', f.meaning], ['적용 조건', f.conditions], ['예시', f.example]].forEach(row=>{
+    if(!row[1]) return;
+    const d = el('div','row');
+    d.append(el('dt', null, row[0]), el('dd', null, row[1]));
+    dl.append(d);
+  });
+  if(dl.children.length) mBody.append(dl);
+
+  const extras = el('div','extras');
+  const sources = (f.sources && f.sources.length) ? f.sources : (c.sources || []);
+  if(sources.length){
+    const box = el('div');
+    box.append(el('p','mini','참고 자료'));
+    const ul = el('ul','src');
+    sources.slice(0,8).forEach(u=>{
+      const li = el('li');
+      const a = el('a', null, hostOf(u) + ' ↗');
+      a.href = u; a.target = '_blank'; a.rel = 'noopener';
+      li.append(a); ul.append(li);
+    });
+    box.append(ul); extras.append(box);
+  }
+  if(f.added){
+    extras.append(el('p','stamp','자료 확인 '+f.added+' · 수치 예제는 학습용 계산이에요.'));
+  }
+  SINGLES.filter(s=>s.formula === f.id).forEach(s=>{
+    const d = el('details','reelnote');
+    d.append(el('summary', null, '릴스 설명 · ' + (s.en || f.en) + ' (English)'));
+    d.append(el('p', null, s.description || ''));
+    extras.append(d);
+  });
+  if(extras.children.length) mBody.append(extras);
+}
+
+/* ---------- lab controls ---------- */
+function syncModeBtns(m){
+  modeBtns.forEach(b=>{
+    const on = parseInt(b.dataset.m,10) === m;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-pressed', String(on));
   });
 }
-function select(i){
-  cur=i;
-  const sc=SCENES[cur];
-  Array.from(chipsEl.children).forEach((c,k)=>{c.classList.toggle('on',k===i);});
-  hudName.textContent=sc.en;
-  fmlEl.innerHTML=sc.formula;
-  mCat.textContent=sc.cat;
-  mKo.textContent=sc.ko;
-  mEn.textContent=sc.en;
-  mNote.textContent=sc.note;
-  renderControls();
-  const chip=chipsEl.children[i];
-  if(chip&&chip.scrollIntoView&&userPicked) chip.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+function renderLabControls(f, cfg){
+  const name = cfg[0], min = cfg[1], max = cfg[2], val = cfg[3], unit = cfg[4] || '';
+  ctls.innerHTML = '';
+  statsEl.innerHTML = '';
+  const wrap = el('label','slider');
+  const head = el('div','head');
+  const out = el('b', null, fmtLab(val, unit));
+  head.append(el('span', null, name), out);
+  const inp = document.createElement('input');
+  inp.type = 'range'; inp.min = min; inp.max = max; inp.value = val;
+  const span = max - min;
+  inp.step = span >= 20 ? 1 : (span >= 2 ? 0.05 : span/200);
+  inp.setAttribute('aria-label', name);
+  const start = parseFloat(inp.value);
+  lab.value = start;
+  out.textContent = fmtLab(start, unit);
+  inp.addEventListener('input', ()=>{
+    const v = parseFloat(inp.value);
+    lab.value = v;
+    out.textContent = fmtLab(v, unit);
+  });
+  wrap.append(head, inp);
+  ctls.append(wrap);
+  statsEl.append(
+    statEl('MODEL', String(f.model).toUpperCase()),
+    statEl('RANGE', min + ' – ' + max + (unit ? ' ' + unit : '')),
+    statEl('SOURCE', 'CATALOG ' + f.id)
+  );
 }
 
-/* ================= pointer ================= */
-const pointers=new Map();
-let lastX=0,lastY=0,lastMove=0,pinchDist=0;
+/* ---------- openers ---------- */
+function openScene(i, scroll){
+  if(!SCENES[i]) return;
+  setMode('scene');
+  curScene = i;
+  const sc = SCENES[i];
+  currentId = null;
+  hudName.textContent = sc.en;
+  fmlEl.innerHTML = sc.formula;
+  fmlEl.className = 'fml';
+  calcEl.classList.remove('on');
+  calcRes.textContent = ''; calcNote.textContent = '';
+  lastRes = ''; lastNote = '';
+  plateEq.textContent = '';
+  renderSceneControls();
+  renderSceneMeta(sc);
+  markChips(i);
+  markCard(null);
+  if(userPicked) setHash('s=' + sc.id);
+  if(userPicked) hintOn();
+  if(scroll) scrollToStage();
+}
+function openFormula(f, scroll){
+  if(!f) return;
+  currentId = f.id;
+  if(hasLab(f)){
+    setMode('lab');
+    const cfg = LAB[f.model];
+    lab.set(f.model, cfg[3]);
+    lab.zoom = 1;
+    lab.mode = 3;
+    lab.autoView = false;
+    lab.blend = 1;
+    lab.paused = paused;
+    lab.active = true;
+    syncModeBtns(3);
+    renderLabControls(f, cfg);
+    calcEl.classList.add('on');
+    calcRes.textContent = ''; calcNote.textContent = '';
+    lastRes = ''; lastNote = '';
+  }else{
+    setMode('plate');
+    plateEq.textContent = f.eq || '';
+    plateEq.className = 'pbig' + ((f.eq && f.eq.length > 42) ? ' long' : '');
+    plateTitle.textContent = f.title || '';
+    plateCap.textContent = f.meaning || '';
+    plateMeta.textContent = (f.subject || '').toUpperCase() + ' · COLLECTION ' + f.collection + ' · 3D 모델 없음';
+    calcEl.classList.remove('on');
+    ctls.innerHTML = '';
+    statsEl.innerHTML = '';
+  }
+  hudName.textContent = (f.en || '').toUpperCase();
+  fmlEl.textContent = f.eq || '';
+  fmlEl.className = 'fml' + ((f.eq && f.eq.length > 40) ? ' long' : '');
+  renderFormulaMeta(f);
+  markCard(f.id);
+  markChips(-1);
+  if(userPicked) setHash('f=' + f.id);
+  if(userPicked) hintOn();
+  if(scroll) scrollToStage();
+}
 
-stage.addEventListener('pointerdown',e=>{
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(lab){
+  lab.onupdate = (result, note)=>{
+    if(mode !== 'lab') return;
+    if(result !== lastRes){ calcRes.textContent = result || ''; lastRes = result; }
+    if(note !== lastNote){ calcNote.textContent = note || ''; lastNote = note; }
+  };
+}
+
+/* ---------- library ---------- */
+const state = {q:'', subject:'', collection:'', onlyModel:false};
+const PAGE = 36;
+
+function filtered(){
+  const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return FORMULAS.filter(f=>{
+    if(state.onlyModel && !hasLab(f)) return false;
+    if(state.subject && f.subject !== state.subject) return false;
+    if(state.collection && f.collection !== state.collection) return false;
+    if(!terms.length) return true;
+    const c = colOf(f.collection);
+    const hay = [f.id, f.title, f.en, f.eq, f.meaning, f.conditions, f.example, f.subject, f.collection, c.en, c.title]
+      .filter(Boolean).join(' ').toLowerCase();
+    return terms.every(t=>hay.indexOf(t) >= 0);
+  });
+}
+function cardEl(f){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'card';
+  b.setAttribute('data-id', f.id);
+  b.append(
+    el('span','cid', f.id + (f.subject ? ' · ' + f.subject : '')),
+    el('span','ct', f.title || ''),
+    el('span','ce', f.en || ''),
+    el('span','cq', f.eq || '')
+  );
+  if(hasLab(f)) b.append(el('span','cb','3D'));
+  b.addEventListener('click', ()=>{ userPicked = true; openFormula(f, true); });
+  return b;
+}
+function markCard(id){
+  const cards = gridEl.querySelectorAll('.card');
+  Array.prototype.forEach.call(cards, c=>{
+    c.classList.toggle('on', !!id && c.getAttribute('data-id') === id);
+  });
+}
+function renderLibrary(){
+  const list = filtered();
+  libCount.textContent = list.length;
+  gridEl.innerHTML = '';
+  const end = Math.min(PAGE, list.length);
+  for(let i=0;i<end;i++) gridEl.append(cardEl(list[i]));
+  moreEl.hidden = end >= list.length;
+  moreEl.textContent = '더 보기 (' + (list.length - end) + ')';
+  emptyEl.hidden = list.length > 0;
+  if(currentId) markCard(currentId);
+}
+function buildSubjectChips(){
+  subjChips.innerHTML = '';
+  const counts = new Map();
+  const order = [];
+  FORMULAS.forEach(f=>{
+    if(!counts.has(f.subject)) order.push(f.subject);
+    counts.set(f.subject, (counts.get(f.subject) || 0) + 1);
+  });
+  const chip = (label, count, val)=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip sm';
+    b.setAttribute('data-val', val);
+    b.append(el('span','k', label), el('span','cnt', String(count)));
+    b.addEventListener('click', ()=>{
+      state.subject = val;
+      state.collection = '';
+      buildCollectionSelect();
+      syncSubj();
+      renderLibrary();
+    });
+    return b;
+  };
+  subjChips.append(chip('전체', FORMULAS.length, ''));
+  order.forEach(s=> subjChips.append(chip(s, counts.get(s), s)));
+  syncSubj();
+}
+function syncSubj(){
+  Array.prototype.forEach.call(subjChips.children, b=>{
+    const on = b.getAttribute('data-val') === state.subject;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+function buildCollectionSelect(){
+  colSel.innerHTML = '';
+  const all = document.createElement('option');
+  all.value = '';
+  all.textContent = '모든 컬렉션 (' + COLLECTIONS.length + ')';
+  colSel.append(all);
+  let group = null, groupName = null;
+  COLLECTIONS.forEach(c=>{
+    if(state.subject && c.subject !== state.subject) return;
+    if(c.subject !== groupName){
+      groupName = c.subject;
+      group = document.createElement('optgroup');
+      group.label = c.subject;
+      colSel.append(group);
+    }
+    const n = FORMULAS.filter(f=>f.collection === c.id).length;
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.id + ' · ' + (c.en || '') + ' (' + n + ')';
+    group.append(o);
+  });
+  const valid = Array.prototype.some.call(colSel.querySelectorAll('option'), o=>o.value === state.collection);
+  if(!valid) state.collection = '';
+  colSel.value = state.collection;
+}
+
+/* ---------- pointer (scene camera) ---------- */
+const pointers = new Map();
+let lastX = 0, lastY = 0, lastMove = 0, pinchDist = 0;
+
+stage.addEventListener('pointerdown', e=>{
+  if(mode !== 'scene') return;
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
   stage.setPointerCapture(e.pointerId);
-  if(pointers.size===1){lastX=e.clientX;lastY=e.clientY;stage.classList.add('grabbing');}
-  if(pointers.size===2){
-    const it=Array.from(pointers.values());
-    pinchDist=Math.hypot(it[0].x-it[1].x,it[0].y-it[1].y);
+  if(pointers.size === 1){ lastX = e.clientX; lastY = e.clientY; stage.classList.add('grabbing'); }
+  if(pointers.size === 2){
+    const it = Array.from(pointers.values());
+    pinchDist = Math.hypot(it[0].x - it[1].x, it[0].y - it[1].y);
   }
   if(hintEl) hintEl.classList.add('gone');
-  lastMove=performance.now();
+  lastMove = performance.now();
 });
-stage.addEventListener('pointermove',e=>{
+stage.addEventListener('pointermove', e=>{
+  if(mode !== 'scene') return;
   if(!pointers.has(e.pointerId)) return;
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  lastMove=performance.now();
-  if(pointers.size===1){
-    const dx=e.clientX-lastX, dy=e.clientY-lastY;
-    lastX=e.clientX; lastY=e.clientY;
-    tgt.yaw+=dx*0.0075;
-    tgt.pitch=clamp(tgt.pitch+dy*0.006,-1.3,1.3);
-  }else if(pointers.size===2){
-    const it=Array.from(pointers.values());
-    const d=Math.hypot(it[0].x-it[1].x,it[0].y-it[1].y);
-    if(pinchDist>0){
-      tgt.zoom=clamp(tgt.zoom*(d/pinchDist),0.55,2.6);
-    }
-    pinchDist=d;
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  lastMove = performance.now();
+  if(pointers.size === 1){
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    tgt.yaw += dx * 0.0075;
+    tgt.pitch = clamp(tgt.pitch + dy * 0.006, -1.3, 1.3);
+  }else if(pointers.size === 2){
+    const it = Array.from(pointers.values());
+    const d = Math.hypot(it[0].x - it[1].x, it[0].y - it[1].y);
+    if(pinchDist > 0){ tgt.zoom = clamp(tgt.zoom * (d / pinchDist), 0.55, 2.6); }
+    pinchDist = d;
   }
 });
 function endPointer(e){
   pointers.delete(e.pointerId);
-  if(pointers.size===0) stage.classList.remove('grabbing');
-  if(pointers.size<2) pinchDist=0;
-  lastMove=performance.now();
+  if(pointers.size === 0) stage.classList.remove('grabbing');
+  if(pointers.size < 2) pinchDist = 0;
+  lastMove = performance.now();
 }
-stage.addEventListener('pointerup',endPointer);
-stage.addEventListener('pointercancel',endPointer);
-stage.addEventListener('wheel',e=>{
+stage.addEventListener('pointerup', endPointer);
+stage.addEventListener('pointercancel', endPointer);
+stage.addEventListener('wheel', e=>{
+  if(mode === 'plate') return;
   e.preventDefault();
-  tgt.zoom=clamp(tgt.zoom*(1-Math.sign(e.deltaY)*0.09),0.55,2.6);
-  lastMove=performance.now();
-},{passive:false});
+  if(mode === 'lab'){
+    if(lab) lab.zoom = clamp((lab.zoom || 1) * (1 - Math.sign(e.deltaY) * 0.09), 0.55, 2.6);
+  }else{
+    tgt.zoom = clamp(tgt.zoom * (1 - Math.sign(e.deltaY) * 0.09), 0.55, 2.6);
+  }
+  lastMove = performance.now();
+}, {passive:false});
 
-const resetEl=document.getElementById('reset');
-resetEl.addEventListener('pointerdown',e=>e.stopPropagation());
-resetEl.addEventListener('click',()=>{
-  tgt.yaw=0.66; tgt.pitch=0.30; tgt.zoom=1; lastMove=performance.now();
+/* pinch zoom for the lab canvas (single-finger drag stays rotation) */
+(function labPinch(){
+  if(!cvLab) return;
+  const pts = new Map();
+  let dist = 0;
+  cvLab.addEventListener('pointerdown', e=>{
+    if(mode !== 'lab') return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size >= 2){
+      const it = Array.from(pts.values());
+      dist = Math.hypot(it[0].x - it[1].x, it[0].y - it[1].y);
+      if(lab) lab.drag = null;
+    }
+  });
+  cvLab.addEventListener('pointermove', e=>{
+    if(mode !== 'lab' || !pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size < 2) return;
+    const it = Array.from(pts.values());
+    const d = Math.hypot(it[0].x - it[1].x, it[0].y - it[1].y);
+    if(lab && dist > 0) lab.zoom = clamp((lab.zoom || 1) * (d / dist), 0.55, 2.6);
+    dist = d;
+    if(lab) lab.drag = null;
+  });
+  const end = e=>{
+    pts.delete(e.pointerId);
+    if(pts.size < 2) dist = 0;
+  };
+  cvLab.addEventListener('pointerup', end);
+  cvLab.addEventListener('pointercancel', end);
+  cvLab.addEventListener('pointerleave', end);
+})();
+
+/* ---------- buttons ---------- */
+resetEl.addEventListener('pointerdown', e=>e.stopPropagation());
+resetEl.addEventListener('click', ()=>{
+  if(mode === 'lab' && lab){
+    lab.yaw = -.55; lab.pitch = .35; lab.zoom = 1; lab.time = 0; lab.mode = 3;
+    syncModeBtns(3);
+  }else{
+    tgt.yaw = 0.66; tgt.pitch = 0.30; tgt.zoom = 1;
+  }
+  lastMove = performance.now();
+});
+pauseBtn.addEventListener('pointerdown', e=>e.stopPropagation());
+pauseBtn.addEventListener('click', ()=>{
+  paused = !paused;
+  if(lab) lab.paused = paused;
+  pauseBtn.textContent = paused ? '▶' : '❙❙';
+  pauseBtn.setAttribute('aria-label', paused ? '재생' : '일시정지');
+  pauseBtn.title = paused ? '재생' : '일시정지';
+});
+modeBtns.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    if(!lab) return;
+    lab.autoView = false;
+    lab.mode = parseInt(b.dataset.m, 10);
+    syncModeBtns(lab.mode);
+  });
 });
 
-/* ================= loop ================= */
-let t0=performance.now();
-function frame(now){
-  const t=(now-t0)/1000;
-  const pw=cv.parentElement.clientWidth, ph=cv.parentElement.clientHeight;
-  if(pw&&ph&&(Math.abs(pw-W)>1||Math.abs(ph-H)>1)) resize();
-  if(W<8||H<8){ requestAnimationFrame(frame); return; }
-  if(performance.now()-lastMove>2600 && pointers.size===0){
-    tgt.yaw+=0.0022;
-  }
-  cam.yaw+=(tgt.yaw-cam.yaw)*0.16;
-  cam.pitch+=(tgt.pitch-cam.pitch)*0.16;
-  cam.zoom+=(tgt.zoom-cam.zoom)*0.16;
+/* ---------- filters ---------- */
+let qTimer = 0;
+qEl.addEventListener('input', ()=>{
+  clearTimeout(qTimer);
+  qTimer = setTimeout(()=>{ state.q = qEl.value; renderLibrary(); }, 120);
+});
+qEl.addEventListener('search', ()=>{ state.q = qEl.value; renderLibrary(); });
+colSel.addEventListener('change', ()=>{ state.collection = colSel.value; renderLibrary(); });
+onlyModelEl.addEventListener('change', ()=>{ state.onlyModel = onlyModelEl.checked; renderLibrary(); });
+moreEl.addEventListener('click', ()=>{
+  const list = filtered();
+  const from = gridEl.children.length;
+  const to = Math.min(from + PAGE, list.length);
+  for(let i=from;i<to;i++) gridEl.append(cardEl(list[i]));
+  moreEl.hidden = to >= list.length;
+  moreEl.textContent = '더 보기 (' + (list.length - to) + ')';
+  if(currentId) markCard(currentId);
+});
 
-  ctx.clearRect(0,0,W,H);
-  const sc=SCENES[cur];
-  const p={};
-  sc.params.forEach(pm=>{p[pm.key]=pm.value;});
-  sc.draw(p,t);
+/* ---------- loop ---------- */
+let clock = 0, lastNow = 0;
+function frame(now){
+  const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
+  lastNow = now;
+  if(!paused) clock += dt;
+  if(mode !== 'scene'){ requestAnimationFrame(frame); return; }
+  const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight;
+  if(pw && ph && (Math.abs(pw - W) > 1 || Math.abs(ph - H) > 1)) resize();
+  if(W < 8 || H < 8){ requestAnimationFrame(frame); return; }
+  if(performance.now() - lastMove > 2600 && pointers.size === 0){
+    tgt.yaw += 0.0022;
+  }
+  cam.yaw += (tgt.yaw - cam.yaw) * 0.16;
+  cam.pitch += (tgt.pitch - cam.pitch) * 0.16;
+  cam.zoom += (tgt.zoom - cam.zoom) * 0.16;
+
+  ctx.clearRect(0, 0, W, H);
+  const sc = SCENES[curScene];
+  const p = {};
+  sc.params.forEach(pm=>{ p[pm.key] = pm.value; });
+  sc.draw(p, clock);
   flushFaces();
   flushDots();
   flush();
   requestAnimationFrame(frame);
 }
 
-/* ================= boot ================= */
-function boot(){
-  lastMove=performance.now();
-  resize();
-  buildChips();
-  select(0);
-  requestAnimationFrame(frame);
-  setTimeout(()=>{ if(hintEl) hintEl.classList.add('gone'); },8000);
+/* ---------- hash / boot ---------- */
+function applyHash(){
+  let h = '';
+  try{ h = decodeURIComponent((location.hash || '').replace(/^#/, '')); }
+  catch(e){ h = ''; }
+  if(h.indexOf('f=') === 0){
+    const f = FORMULAS.find(x=>x.id === h.slice(2));
+    if(f){ openFormula(f, false); return true; }
+  }
+  if(h.indexOf('s=') === 0){
+    const i = SCENES.findIndex(s=>s.id === h.slice(2));
+    if(i >= 0){ openScene(i, false); return true; }
+  }
+  return false;
 }
-window.addEventListener('error',function(){
-  const el=document.getElementById('hint');
-  if(el){ el.textContent='화면을 그리는 중 문제가 생겼어요'; el.classList.remove('gone'); }
+window.addEventListener('hashchange', ()=>{ applyHash(); });
+
+function boot(){
+  lastMove = performance.now();
+  resize();
+  document.getElementById('hsF').textContent = FORMULAS.length;
+  document.getElementById('hsC').textContent = COLLECTIONS.length;
+  document.getElementById('hsL').textContent = LAB_COUNT;
+  libTotal.textContent = FORMULAS.length;
+  libCount.textContent = FORMULAS.length;
+  libTitle.textContent = 'FORMULA LIBRARY · ' + FORMULAS.length + ' 공식';
+  pauseBtn.textContent = paused ? '▶' : '❙❙';
+  buildChips();
+  buildSubjectChips();
+  buildCollectionSelect();
+  renderLibrary();
+  if(!applyHash()) openScene(0, false);
+  requestAnimationFrame(frame);
+  setTimeout(()=>{ if(hintEl) hintEl.classList.add('gone'); }, 8000);
+}
+window.addEventListener('error', function(){
+  const el = document.getElementById('hint');
+  if(el){ el.textContent = '화면을 그리는 중 문제가 생겼어요'; el.classList.remove('gone'); }
 });
-if(document.readyState==='complete'||document.readyState==='interactive') boot();
-else window.addEventListener('DOMContentLoaded',boot);
+if(document.readyState === 'complete' || document.readyState === 'interactive') boot();
+else window.addEventListener('DOMContentLoaded', boot);
 })();
 </script>
 </body>
