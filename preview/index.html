@@ -1135,9 +1135,10 @@ function renderLabControls(f, cfg){
   const out = el('b', null, fmtLab(val, unit));
   head.append(el('span', null, name), out);
   const inp = document.createElement('input');
-  inp.type = 'range'; inp.min = min; inp.max = max; inp.value = val;
+  inp.type = 'range'; inp.min = min; inp.max = max;
   const span = max - min;
   inp.step = span >= 20 ? 1 : (span >= 2 ? 0.05 : span/200);
+  inp.value = val;
   inp.setAttribute('aria-label', name);
   const start = parseFloat(inp.value);
   lab.value = start;
