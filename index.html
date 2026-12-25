@@ -135,7 +135,7 @@
     font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--muted);
     pointer-events:none;
   }
-  .hud #hudName{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hud #hudName,.hud #fmHud{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .hud .live{display:flex;align-items:center;gap:6px;color:var(--gold);flex:0 0 auto}
   .hud .live i{
     width:5px;height:5px;border-radius:50%;background:var(--gold);
@@ -482,7 +482,11 @@
     background:linear-gradient(145deg,#0b1e29,#07141c 65%,#060f15);
     border:1px solid rgba(234,229,217,.16);border-radius:24px;
     box-shadow:0 30px 90px rgba(0,0,0,.62);animation:modalIn .22s cubic-bezier(.2,.7,.2,1);
+    scrollbar-width:thin;scrollbar-color:rgba(232,184,75,.4) transparent;
   }
+  .modal-card::-webkit-scrollbar{width:8px;height:8px}
+  .modal-card::-webkit-scrollbar-thumb{background:rgba(232,184,75,.35);border-radius:8px}
+  .modal-card::-webkit-scrollbar-track{background:transparent}
   @keyframes modalFade{from{opacity:0}to{opacity:1}}
   @keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
   .modal-x{
@@ -578,6 +582,7 @@
       border-left:none;border-right:none;border-bottom:none;
     }
     .fm-stage{min-height:0;height:clamp(260px,37vh,350px);border-right:none;border-bottom:1px solid var(--line)}
+    .fm-stage .hud{right:56px}
     .fm-body{padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
     .fm-modes{top:38px}
     .fm-title{font-size:26px}
