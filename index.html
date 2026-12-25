@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060f15">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js" crossorigin="anonymous" onerror="window.__katexFailed=true" onload="if(window.__katexReady)window.__katexReady()"></script>
 <title>Equations Finally Took Shape</title>
 <meta name="description" content="Cowawa's 3D formula book. Turn 180 formulas, 24 collections and 26 interactive 3D labs around in your own hands.">
 <style>
@@ -31,7 +33,7 @@
     padding-bottom:calc(28px + env(safe-area-inset-bottom));
     overflow-x:hidden;
   }
-  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 
   /* ---------- top bar ---------- */
   .top{
@@ -364,6 +366,218 @@
     html[data-wide] .hero{display:grid;grid-template-columns:1fr;gap:0}
     .stage{height:min(62vh,600px)}
   }
+
+  /* ================= v2: mobile-first hero, KaTeX, 3D thumbnails, discovery ================= */
+  .hero{padding:12px 0 10px}
+  .hero-copy{min-width:0}
+  .hero .eyebrow{margin:0 0 10px;font-size:10px;letter-spacing:.26em}
+  .hero h1{font-size:clamp(32px,8.8vw,54px);margin:0 0 10px}
+  .hero .sub{font-size:14px}
+  .hero .sub2{font-size:12.5px;line-height:1.55;margin-top:5px}
+  .hero .hstats{margin-top:12px;gap:10px 22px}
+  .hero .hstats b{font-size:19px}
+  .hero .hstats small{font-size:8.5px}
+  .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin-top:14px}
+  .hero-actions .jump{margin-top:0}
+  .random-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border:0;border-radius:999px;padding:10px 17px;cursor:pointer;
+    font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:.02em;
+    color:#08161e;background:var(--gold);box-shadow:0 8px 28px rgba(232,184,75,.2);
+    transition:background .2s,transform .15s,box-shadow .2s;
+  }
+  .random-btn:hover{background:#f2c761;transform:translateY(-1px);box-shadow:0 10px 32px rgba(232,184,75,.28)}
+  .random-btn:active{transform:translateY(0)}
+  .libright{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .librandom{
+    display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(232,184,75,.38);
+    border-radius:999px;background:rgba(232,184,75,.07);color:var(--gold);
+    font-family:inherit;font-size:11.5px;padding:7px 12px;cursor:pointer;transition:background .2s,border-color .2s;
+  }
+  .librandom:hover{background:rgba(232,184,75,.14);border-color:rgba(232,184,75,.65)}
+  .stagewrap{margin-top:16px}
+  .stage{height:clamp(310px,47vh,420px)}
+  .under{margin-top:10px;gap:10px}
+
+  /* KaTeX inside cards and the stage */
+  .card .cq{
+    font-family:inherit;font-size:13px;line-height:1.45;margin-top:7px;padding-bottom:1px;
+    white-space:nowrap;overflow-x:auto;overflow-y:hidden;text-overflow:clip;scrollbar-width:none;
+  }
+  .card .cq::-webkit-scrollbar{display:none}
+  .card .cq .katex{font-size:1.08em}
+  .card .cq.tex-fallback{font-family:var(--mono);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fml{overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;padding:0 4px}
+  .fml::-webkit-scrollbar{display:none}
+  .fml .katex{font-size:clamp(13px,3.6vw,21px)}
+  .fml.tex-fallback{font-family:'Bodoni Moda','Hahmlet',serif}
+  #plateEq .katex{font-size:1em}
+  #plateEq .katex-display{margin:0}
+
+  /* 3D card thumbnails */
+  .card{overflow:hidden}
+  .card.has3d{padding:10px 11px 13px;gap:2px;border-color:rgba(111,211,214,.18)}
+  .card.has3d::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(380px 150px at 78% 0%,rgba(111,211,214,.1),rgba(111,211,214,0) 62%);
+  }
+  .card.has3d:hover{border-color:rgba(232,184,75,.55);background:rgba(232,184,75,.055)}
+  .thumb{
+    position:relative;display:block;width:100%;aspect-ratio:16/7.6;max-height:160px;
+    border-radius:10px;overflow:hidden;border:1px solid rgba(234,229,217,.12);
+    margin-bottom:7px;background:#08171f;box-shadow:inset 0 0 30px rgba(0,0,0,.32);
+  }
+  .thumb svg{display:block;width:100%;height:100%;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+  .card.has3d:hover .thumb svg{transform:scale(1.045)}
+  .card.has3d .cb{left:19px;right:auto;top:19px;z-index:2;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+  .card.has3d .fav{right:18px;top:18px}
+  .card .cid{padding-right:36px}
+
+  /* bookmark star */
+  .card .fav{
+    position:absolute;right:10px;top:10px;z-index:3;width:28px;height:28px;padding:0;
+    display:grid;place-items:center;border-radius:50%;cursor:pointer;
+    border:1px solid var(--line);background:rgba(6,15,21,.58);color:#7d929d;
+    font-family:inherit;font-size:14px;line-height:1;backdrop-filter:blur(6px);
+    transition:color .18s,border-color .18s,background .18s,transform .15s;
+  }
+  .card .fav:hover{color:var(--gold);border-color:rgba(232,184,75,.65);transform:scale(1.06)}
+  .card .fav.on{color:#08161e;background:var(--gold);border-color:var(--gold);box-shadow:0 0 18px rgba(232,184,75,.35)}
+  .card.saved{border-color:rgba(232,184,75,.3)}
+  #savedChip{
+    font-family:inherit;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.02);
+    color:var(--ink);transition:border-color .2s,background .2s;
+  }
+  #savedChip:hover{border-color:rgba(232,184,75,.45)}
+  #savedChip.on{border-color:rgba(232,184,75,.8);background:rgba(232,184,75,.1)}
+  #savedChip.on .k,#savedChip.on .cnt{color:var(--gold)}
+  #savedChip .k::before{content:"★ ";color:var(--gold)}
+
+  @media (min-width:900px){
+    .hero{
+      display:grid;grid-template-columns:minmax(310px,.84fr) minmax(0,1.16fr);
+      column-gap:36px;align-items:start;padding:22px 0 10px;
+    }
+    .hero-copy{padding-top:10px}
+    .hero .eyebrow{font-size:10.5px;margin-bottom:12px}
+    .hero h1{font-size:clamp(40px,4.3vw,58px);margin-bottom:12px}
+    .hero .sub{font-size:15px}
+    .hero .sub2{font-size:13px;margin-top:7px}
+    .hero .hstats{margin-top:18px;gap:14px 28px}
+    .hero .hstats b{font-size:21px}
+    .hero-actions{margin-top:20px}
+    .stagewrap{margin-top:0}
+    .stage{height:clamp(390px,55vh,560px)}
+    .under{margin-top:12px;gap:12px}
+  }
+
+  /* ---------- formula modal ---------- */
+  body.modal-open{overflow:hidden}
+  .modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal[hidden]{display:none}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(2,7,11,.8);backdrop-filter:blur(10px);animation:modalFade .18s ease}
+  .modal-card{
+    position:relative;z-index:1;width:min(1040px,100%);max-height:min(92vh,920px);overflow:auto;
+    overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
+    background:linear-gradient(145deg,#0b1e29,#07141c 65%,#060f15);
+    border:1px solid rgba(234,229,217,.16);border-radius:24px;
+    box-shadow:0 30px 90px rgba(0,0,0,.62);animation:modalIn .22s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes modalFade{from{opacity:0}to{opacity:1}}
+  @keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .modal-x{
+    position:absolute;right:14px;top:14px;z-index:6;width:36px;height:36px;padding:0;
+    display:grid;place-items:center;border-radius:50%;cursor:pointer;
+    border:1px solid var(--line);background:rgba(6,15,21,.72);color:var(--ink);
+    font-size:20px;line-height:1;backdrop-filter:blur(8px);transition:border-color .2s,color .2s;
+  }
+  .modal-x:hover{border-color:rgba(232,184,75,.6);color:var(--gold)}
+  .fm-stage{
+    position:relative;min-height:520px;overflow:hidden;touch-action:none;user-select:none;
+    background:radial-gradient(circle at 50% 45%,#0e2634 0%,#08161e 62%,#060f15 100%);
+    border-right:1px solid var(--line);
+  }
+  #fmCv{position:absolute;inset:0;width:100%;height:100%;display:none;cursor:grab}
+  .fm-stage[data-mode="lab"] #fmCv{display:block}
+  .fm-stage[data-mode="plate"] #fmCv{display:none}
+  .fm-stage[data-mode="plate"]{touch-action:auto;cursor:default}
+  .fm-plate{
+    position:absolute;inset:0;display:none;place-items:center;padding:58px 26px 34px;text-align:center;
+    background:
+      linear-gradient(to bottom, transparent calc(100% - 1px), rgba(111,211,214,.07) calc(100% - 1px)) 0 0/100% 46px,
+      linear-gradient(to right, transparent calc(100% - 1px), rgba(111,211,214,.07) calc(100% - 1px)) 0 0/46px 100%;
+  }
+  .fm-stage[data-mode="plate"] .fm-plate{display:grid}
+  .fm-stage[data-mode="plate"] .hud .live,
+  .fm-stage[data-mode="plate"] .fm-modes,
+  .fm-stage[data-mode="plate"] .fm-reset{display:none}
+  .fm-pmeta{margin:0 0 16px;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--gold)}
+  .fm-eq-big{font-size:clamp(22px,3vw,34px);line-height:1.45;color:var(--ink);max-width:100%;overflow-x:auto;padding:6px 0;scrollbar-width:thin}
+  .fm-eq-big .katex{font-size:1.08em}
+  .fm-ptitle{margin:18px 0 0;font-family:'Hahmlet',serif;font-size:clamp(15px,2vw,19px);color:var(--ink)}
+  .fm-pcap{margin:10px auto 0;max-width:460px;font-size:12px;line-height:1.7;color:var(--muted)}
+  .fm-modes{position:absolute;right:12px;top:40px;display:none;gap:6px;z-index:3}
+  .fm-stage[data-mode="lab"] .fm-modes{display:flex}
+  .fm-modes button{
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+    border:1px solid var(--line);background:rgba(6,15,21,.62);color:var(--muted);
+    border-radius:999px;padding:6px 11px;cursor:pointer;backdrop-filter:blur(6px);
+  }
+  .fm-modes button.sel{background:var(--gold);border-color:var(--gold);color:#08161e}
+  .fm-reset{
+    position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--line);background:rgba(6,15,21,.58);color:var(--muted);
+    font-size:15px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);z-index:3;
+  }
+  .fm-reset:hover{color:var(--gold);border-color:rgba(232,184,75,.5)}
+  .fm-hint{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    font-size:11px;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;background:rgba(6,15,21,.58);
+    backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap;
+  }
+  .fm-body{padding:28px 26px 24px;min-width:0}
+  .fm-kicker{margin:0 40px 8px 0;font-family:var(--mono);font-size:10px;letter-spacing:.19em;color:var(--gold)}
+  .fm-title{margin:0 0 4px;font-family:'Hahmlet',serif;font-weight:300;font-size:clamp(25px,3vw,34px);line-height:1.15}
+  .fm-en{margin:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
+  .fm-en:empty{display:none}
+  .fm-eq{
+    margin:16px 0 18px;padding:12px 14px;border:1px solid rgba(111,211,214,.16);
+    border-radius:12px;background:rgba(111,211,214,.055);color:var(--ink);
+    font-size:clamp(17px,2vw,22px);line-height:1.5;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;
+  }
+  .fm-eq[hidden]{display:none}
+  .fm-ctl{margin-bottom:12px}
+  .fm-calc{margin-bottom:14px}
+  .fm-actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0 6px}
+  .fm-actions button{
+    display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+    background:rgba(255,255,255,.03);color:var(--ink);border-radius:999px;
+    padding:9px 14px;font-family:inherit;font-size:12px;cursor:pointer;
+    transition:border-color .2s,background .2s,color .2s,transform .12s;
+  }
+  .fm-actions button:hover{border-color:rgba(232,184,75,.55);color:var(--gold)}
+  .fm-actions button:active{transform:scale(.98)}
+  .fm-save.on{background:var(--gold);border-color:var(--gold);color:#08161e;font-weight:600}
+  .fm-save.on:hover{background:#f2c761;color:#08161e}
+  .fm-copy.copied{border-color:rgba(111,211,214,.8);color:#9ae6df;background:rgba(111,211,214,.1)}
+  .fm-meta .rows{margin-top:10px}
+  .fm-meta .extras{margin-top:16px}
+
+  @media (max-width:760px){
+    .modal{padding:0;align-items:flex-end}
+    .modal-card{
+      grid-template-columns:1fr;width:100%;max-height:96dvh;border-radius:22px 22px 0 0;
+      border-left:none;border-right:none;border-bottom:none;
+    }
+    .fm-stage{min-height:0;height:clamp(260px,37vh,350px);border-right:none;border-bottom:1px solid var(--line)}
+    .fm-body{padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+    .fm-modes{top:38px}
+    .fm-title{font-size:26px}
+    .fm-eq{font-size:16px;padding:10px 12px}
+    .fm-eq-big{font-size:clamp(20px,6vw,28px)}
+    .fm-hint{display:none}
+  }
 </style>
 </head>
 <body>
@@ -380,19 +594,23 @@
 
 <div class="wrap" id="top">
   <section class="hero">
-    <p class="eyebrow">A LITTLE CURIOSITY. ANOTHER DIMENSION.</p>
-    <h1>Equations finally<br><em>took shape.</em></h1>
-    <p class="sub">Math &amp; engineering, visualized in 3D.</p>
-    <p class="sub2">The moment a symbol on paper becomes space.<br>Drag to turn it. Pull it apart and look inside.</p>
-    <div class="hstats">
-      <div><b id="hsF">180</b><small>FORMULAS</small></div>
-      <div><b id="hsC">24</b><small>COLLECTIONS</small></div>
-      <div><b id="hsL">26</b><small>3D LABS</small></div>
+    <div class="hero-copy">
+      <p class="eyebrow">A LITTLE CURIOSITY. ANOTHER DIMENSION.</p>
+      <h1>Equations finally<br><em>took shape.</em></h1>
+      <p class="sub">Math &amp; engineering, visualized in 3D.</p>
+      <p class="sub2">The moment a symbol on paper becomes space.<br>Drag to turn it. Pull it apart and look inside.</p>
+      <div class="hstats">
+        <div><b id="hsF">180</b><small>FORMULAS</small></div>
+        <div><b id="hsC">24</b><small>COLLECTIONS</small></div>
+        <div><b id="hsL">26</b><small>3D LABS</small></div>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="random-btn" id="randomHero">🎲 Random 3D</button>
+        <a class="jump" href="#library">See every formula ↓</a>
+      </div>
     </div>
-    <a class="jump" href="#library">See every formula ↓</a>
-  </section>
 
-  <section class="stagewrap">
+    <div class="stagewrap">
     <div class="stage" id="stage" data-mode="scene">
       <canvas id="cv"></canvas>
       <canvas id="cvLab"></canvas>
@@ -423,6 +641,7 @@
       </div>
       <div class="stats" id="stats"></div>
     </div>
+    </div>
   </section>
 
   <section class="meta">
@@ -440,7 +659,10 @@
   <section class="library" id="library">
     <div class="libhead">
       <p class="plabel" id="libTitle">FORMULA LIBRARY</p>
-      <p class="libcount"><b id="libCount">180</b> / <span id="libTotal">180</span> formulas</p>
+      <div class="libright">
+        <p class="libcount"><b id="libCount">180</b> / <span id="libTotal">180</span> formulas</p>
+        <button type="button" class="librandom" id="randomLib">🎲 Random 3D</button>
+      </div>
     </div>
     <div class="filters">
       <label class="searchbox">
@@ -449,6 +671,7 @@
       </label>
       <div class="selwrap"><select id="colSel" aria-label="Choose a collection"></select></div>
       <label class="switch"><input type="checkbox" id="onlyModel"><span class="track"></span><span>3D models only</span></label>
+      <button type="button" class="chip sm" id="savedChip" aria-pressed="false"><span class="k">Saved</span><span class="cnt" id="savedCount">0</span></button>
     </div>
     <div class="chips sm" id="subjChips"></div>
     <div class="grid" id="grid"></div>
@@ -468,6 +691,49 @@
   </footer>
 </div>
 
+<div class="modal" id="fmodal" hidden role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+  <div class="modal-backdrop" id="fmBackdrop"></div>
+  <div class="modal-card" role="document">
+    <button type="button" class="modal-x" id="fmClose" aria-label="Close formula">×</button>
+    <div class="fm-stage" id="fmStage" data-mode="lab">
+      <canvas id="fmCv"></canvas>
+      <div class="fm-plate">
+        <div>
+          <p class="fm-pmeta" id="fmPlateMeta"></p>
+          <div class="fm-eq-big" id="fmPlateEq"></div>
+          <p class="fm-ptitle" id="fmPlateTitle"></p>
+          <p class="fm-pcap" id="fmPlateCap"></p>
+        </div>
+      </div>
+      <div class="hud"><span class="live"><i></i>LIVE 3D</span><span id="fmHud"></span></div>
+      <div class="fm-modes" id="fmModes">
+        <button type="button" data-m="3" class="sel" aria-pressed="true">3D</button>
+        <button type="button" data-m="2" aria-pressed="false">2D</button>
+      </div>
+      <button type="button" class="fm-reset" id="fmReset" aria-label="Reset view" title="Reset view">⟲</button>
+      <div class="fm-hint" id="fmHint">Drag to rotate · scroll to zoom</div>
+    </div>
+    <div class="fm-body">
+      <p class="fm-kicker" id="fmKicker"></p>
+      <h2 class="fm-title" id="fmTitle"></h2>
+      <p class="fm-en" id="fmEn"></p>
+      <div class="fm-eq" id="fmEq"></div>
+      <div class="ctls fm-ctl" id="fmCtl"></div>
+      <div class="calc fm-calc" id="fmCalc">
+        <span class="lbl">LIVE CALCULATION</span>
+        <div class="res" id="fmCalcRes"></div>
+        <p class="cnote" id="fmCalcNote"></p>
+      </div>
+      <div class="fm-actions">
+        <button type="button" class="fm-save" id="fmSave" aria-pressed="false">☆ Save</button>
+        <button type="button" class="fm-copy" id="fmCopy">Copy share link</button>
+      </div>
+      <div class="fm-meta" id="fmMeta"></div>
+    </div>
+  </div>
+</div>
+
+<script src="math-tex.js"></script>
 <script src="catalog.js"></script>
 <script src="visuals.js"></script>
 <script>
@@ -695,7 +961,8 @@ const SCENES=[
   id:'gauss',
   cat:'ELECTROMAGNETISM',
   ko:"Gauss's law", en:"GAUSS'S LAW",
-  formula:'∮<sub>S</sub> E · dA = Q / ε₀',
+  formula:'∮_S E · dA = Q / ε₀',
+  tex:'\\oint_{S} \\mathbf{E}\\cdot d\\mathbf{A}=\\frac{Q}{\\varepsilon_0}',
   note:'Grow the sphere and the flux stays the same. A larger radius weakens the field while the area grows to match.',
   params:[{key:'R',label:'Sphere radius R',min:0.4,max:1.32,step:0.01,value:0.9,fmt:v=>v.toFixed(2)}],
   stat:p=>[['FIELD E','1 / R²'],['FLUX Φ','constant'],['CHARGE Q','+1 nC']],
@@ -735,7 +1002,8 @@ const SCENES=[
   id:'dipole',
   cat:'ELECTROMAGNETISM',
   ko:'Electric dipole', en:'ELECTRIC DIPOLE',
-  formula:'V(r,θ) = p cos θ / 4π<span>ε₀</span>r²',
+  formula:'V(r,θ) = p cos θ / (4π ε₀ r²)',
+  tex:'V(r,\\theta)=\\frac{p\\cos\\theta}{4\\pi\\varepsilon_0 r^2}',
   note:'Every line leaving the plus ends on the minus. The two charges join into a single flow.',
   params:[{key:'d',label:'Charge separation d',min:0.25,max:0.72,step:0.01,value:0.48,fmt:v=>v.toFixed(2)}],
   stat:p=>[['SEPARATION',(2*p.d).toFixed(2)],['CHARGE','+q / −q'],['DIPOLE p','q · d']],
@@ -762,6 +1030,7 @@ const SCENES=[
   cat:'VECTOR OPERATIONS',
   ko:'Cross product', en:'CROSS PRODUCT',
   formula:'|a × b| = |a||b| sin θ',
+  tex:'|\\mathbf{a}\\times\\mathbf{b}|=|\\mathbf{a}||\\mathbf{b}|\\sin\\theta',
   note:'The area of the parallelogram the two vectors span is the magnitude of the cross product, and its direction rises perpendicular to that face.',
   params:[{key:'th',label:'Angle between vectors θ',min:15,max:165,step:1,value:62,fmt:v=>v.toFixed(0)+'°'}],
   stat:p=>[['AREA',(1.35*1.35*Math.sin(p.th*Math.PI/180)).toFixed(2)],['|a| , |b|','1.35 , 1.35'],['DIRECTION','a ⊥ b']],
@@ -782,6 +1051,7 @@ const SCENES=[
   cat:'ELECTROMAGNETISM',
   ko:'Lorentz force', en:'LORENTZ FORCE',
   formula:'F = q( E + v × B )',
+  tex:'\\mathbf{F}=q(\\mathbf{E}+\\mathbf{v}\\times\\mathbf{B})',
   note:'A charge crossing a uniform field keeps going in a helix instead of stopping. Velocity and field set the radius.',
   params:[{key:'r',label:'Helix radius r',min:0.22,max:0.8,step:0.01,value:0.48,fmt:v=>v.toFixed(2)}],
   stat:p=>[['RADIUS',p.r.toFixed(2)],['TRAVEL','helical'],['FORCE','q v × B']],
@@ -811,6 +1081,7 @@ const SCENES=[
   cat:'STATISTICS',
   ko:'Bivariate normal', en:'BIVARIATE NORMAL',
   formula:'f(x,y) ∝ exp[ −(x² − 2ρxy + y²) / 2(1−ρ²) ]',
+  tex:'f(x,y)\\propto \\exp\\!\\left[-\\frac{x^2-2\\rho xy+y^2}{2(1-\\rho^2)}\\right]',
   note:'A single correlation ρ tilts and stretches the probability hill. At ρ=0 it settles into a round bell.',
   params:[{key:'rho',label:'Correlation ρ',min:-0.9,max:0.9,step:0.01,value:0.55,fmt:v=>v.toFixed(2)}],
   stat:p=>[['ρ',p.rho.toFixed(2)],['PEAK','1 / 2π√(1−ρ²)'],['SHAPE',Math.abs(p.rho)>0.6?'elongated':'round']],
@@ -839,6 +1110,7 @@ const SCENES=[
   cat:'MATH',
   ko:'Standing wave', en:'STANDING WAVE',
   formula:'y(x,t) = 2A sin(kx) cos(ωt)',
+  tex:'y(x,t)=2A\\sin(kx)\\cos(\\omega t)',
   note:'Two overlapping waves stand in place. Nodes hold still as time passes while the antinodes swing up and down.',
   params:[{key:'n',label:'Mode n',min:1,max:5,step:1,value:2,fmt:v=>v.toFixed(0)}],
   stat:p=>[['NODES',(p.n+1).toFixed(0)],['WAVELENGTH','2L / n'],['k','nπ / L']],
@@ -869,7 +1141,8 @@ const SCENES=[
   id:'lissajous',
   cat:'MATH',
   ko:'Lissajous curve', en:'LISSAJOUS CURVE',
-  formula:'x=cos(aθ) · y=sin(bθ) · z=sin(cθ)',
+  formula:'x=cos(aθ), y=sin(bθ), z=sin(cθ)',
+  tex:'x=\\cos(a\\theta),\\quad y=\\sin(b\\theta),\\quad z=\\sin(c\\theta)',
   note:'Three axes swinging at different periods meet in one trajectory. Change the ratio and the knot is entirely different.',
   params:[{key:'ratio',label:'Frequency ratio b / a',min:1,max:6,step:1,value:3,fmt:v=>'1 : '+v.toFixed(0)}],
   stat:p=>[['RATIO','1 : '+p.ratio.toFixed(0)],['SPACE','3D'],['CLOSED',(p.ratio%1===0)?'yes':'no']],
@@ -888,7 +1161,8 @@ const SCENES=[
   id:'proj',
   cat:'VECTOR OPERATIONS',
   ko:'Vector projection', en:'VECTOR PROJECTION',
-  formula:'proj<sub>b</sub> a = ( a·b / b·b ) b',
+  formula:'proj_b a = ( a·b / b·b ) b',
+  tex:'\\operatorname{proj}_{\\mathbf{b}}\\mathbf{a}=\\frac{\\mathbf{a}\\cdot\\mathbf{b}}{\\mathbf{b}\\cdot\\mathbf{b}}\\,\\mathbf{b}',
   note:'Light from above leaves the shadow of a on b, and the length of that shadow is a·b / |b|.',
   params:[{key:'th',label:'Angle between vectors θ',min:20,max:140,step:1,value:54,fmt:v=>v.toFixed(0)+'°'}],
   stat:p=>[['|proj|','|a| cos θ'],['SCALE',Math.cos(p.th*Math.PI/180).toFixed(2)],['DOT','a · b']],
@@ -912,6 +1186,7 @@ const SCENES=[
 /* ================= interactive 3D lab (26 models) ================= */
 const cvLab = document.getElementById('cvLab');
 let lab = null;
+let fmLab = null;
 (function makeLab(){
   if(!window.VisualLab || !window.LAB_CONFIG) return;
   try{
@@ -926,7 +1201,13 @@ let lab = null;
     lab = new window.VisualLab(cvLab, 'cross', 60);
     lab.active = false;
     lab.zoom = 1;
-  }catch(err){ lab = null; }
+    const fmCv = document.getElementById('fmCv');
+    if(fmCv){
+      fmLab = new window.VisualLab(fmCv, 'cross', 60);
+      fmLab.active = false;
+      fmLab.zoom = 1;
+    }
+  }catch(err){ lab = null; fmLab = null; }
 })();
 
 const hasLab = f => !!(f && f.model && LAB[f.model] && lab);
@@ -964,6 +1245,35 @@ const colSel = document.getElementById('colSel');
 const qEl = document.getElementById('q');
 const onlyModelEl = document.getElementById('onlyModel');
 const modeBtns = Array.prototype.slice.call(document.querySelectorAll('#modes button'));
+const savedChip = document.getElementById('savedChip');
+const savedCountEl = document.getElementById('savedCount');
+const randomHero = document.getElementById('randomHero');
+const randomLib = document.getElementById('randomLib');
+
+const modal = document.getElementById('fmodal');
+const fmBackdrop = document.getElementById('fmBackdrop');
+const fmClose = document.getElementById('fmClose');
+const fmStage = document.getElementById('fmStage');
+const fmHud = document.getElementById('fmHud');
+const fmModes = document.getElementById('fmModes');
+const fmReset = document.getElementById('fmReset');
+const fmHint = document.getElementById('fmHint');
+const fmPlateMeta = document.getElementById('fmPlateMeta');
+const fmPlateEq = document.getElementById('fmPlateEq');
+const fmPlateTitle = document.getElementById('fmPlateTitle');
+const fmPlateCap = document.getElementById('fmPlateCap');
+const fmKicker = document.getElementById('fmKicker');
+const fmTitle = document.getElementById('fmTitle');
+const fmEn = document.getElementById('fmEn');
+const fmEq = document.getElementById('fmEq');
+const fmCtl = document.getElementById('fmCtl');
+const fmCalc = document.getElementById('fmCalc');
+const fmCalcRes = document.getElementById('fmCalcRes');
+const fmCalcNote = document.getElementById('fmCalcNote');
+const fmSave = document.getElementById('fmSave');
+const fmCopy = document.getElementById('fmCopy');
+const fmMeta = document.getElementById('fmMeta');
+const fmModeBtns = Array.prototype.slice.call(fmModes.querySelectorAll('button'));
 
 let mode = 'scene';
 let curScene = 0;
@@ -972,6 +1282,27 @@ let userPicked = false;
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hintTimer = 0;
 let lastRes = '', lastNote = '';
+let fmOpen = false;
+let fmFormula = null;
+let fmLastRes = '', fmLastNote = '';
+let fmCloseTimer = 0;
+let fmLastFocus = null;
+let fmCopyTimer = 0;
+
+/* ================= saved formulas ================= */
+const FAV_KEY = 'cowawa.saved.v1';
+function loadFav(){
+  try{
+    const a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+    if(!Array.isArray(a)) return [];
+    return a.filter(id => FORMULAS.some(f => f.id === id));
+  }catch(e){ return []; }
+}
+let favorites = new Set(loadFav());
+function saveFav(){
+  try{ localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites))); }catch(e){}
+}
+function isFav(id){ return favorites.has(id); }
 
 function el(tag, cls, text){
   const n = document.createElement(tag);
@@ -1035,6 +1366,220 @@ function setHash(h){
   try{ history.replaceState(null, '', '#' + h); }catch(e){}
 }
 
+/* ================= typesetting ================= */
+function texOf(f){
+  return (window.FORMULA_TEX && window.FORMULA_TEX[f.id]) || '';
+}
+function renderMath(el, tex, fallback, opts){
+  if(!el) return false;
+  opts = opts || {};
+  el._tex = tex || '';
+  el._fallback = fallback || tex || '';
+  el._display = !!opts.display;
+  el.textContent = '';
+  el.classList.remove('tex-fallback');
+  if(tex && window.katex && !window.__katexFailed){
+    try{
+      const html = window.katex.renderToString(tex, {
+        throwOnError:true, displayMode:!!opts.display, strict:'ignore', trust:false, output:'html'
+      });
+      if(html.indexOf('katex-error') >= 0) throw new Error('katex error');
+      el.innerHTML = html;
+      el.dataset.tex = '1';
+      return true;
+    }catch(err){}
+  }
+  el.textContent = fallback || tex || '';
+  el.classList.add('tex-fallback');
+  el.dataset.tex = '1';
+  return false;
+}
+function refreshMath(){
+  const nodes = document.querySelectorAll('[data-tex]');
+  Array.prototype.forEach.call(nodes, n=>{
+    if(n._tex) renderMath(n, n._tex, n._fallback, {display:n._display});
+  });
+}
+window.__katexReady = refreshMath;
+
+/* ================= 3D card thumbnail artwork (lightweight SVG) ================= */
+function svgArrow(x1,y1,x2,y2,color,w){
+  w = w || 2;
+  const a = Math.atan2(y2-y1, x2-x1), h = 6.5, s = 3;
+  const bx = x2 - Math.cos(a)*h, by = y2 - Math.sin(a)*h;
+  const px = Math.sin(a)*s, py = -Math.cos(a)*s;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+w+'"/>'+
+    '<polygon points="'+x2+','+y2+' '+(bx+px).toFixed(1)+','+(by+py).toFixed(1)+' '+(bx-px).toFixed(1)+','+(by-py).toFixed(1)+'" fill="'+color+'"/>';
+}
+function lissPath(){
+  let d = '';
+  for(let i=0;i<=220;i++){
+    const t = i/220*Math.PI*2;
+    const x = 120 + 58*Math.cos(t);
+    const y = 60 + 34*Math.sin(3*t);
+    d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  return d;
+}
+function thumbWrap(model, body){
+  const g = 'tg-' + model;
+  return '<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'+
+    '<defs>'+
+      '<radialGradient id="'+g+'" cx="50%" cy="46%" r="74%"><stop offset="0" stop-color="#123a4c"/><stop offset=".62" stop-color="#081c26"/><stop offset="1" stop-color="#050d12"/></radialGradient>'+
+      '<linearGradient id="'+g+'a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6fd3d6"/><stop offset="1" stop-color="#e8b84b"/></linearGradient>'+
+      '<linearGradient id="'+g+'f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6fd3d6" stop-opacity=".04"/><stop offset="1" stop-color="#6fd3d6" stop-opacity=".36"/></linearGradient>'+
+      '<linearGradient id="'+g+'h" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8b84b" stop-opacity=".04"/><stop offset="1" stop-color="#e8b84b" stop-opacity=".3"/></linearGradient>'+
+    '</defs>'+
+    '<rect width="240" height="120" fill="url(#'+g+')"/>'+
+    '<g opacity=".22" stroke="#55747f" stroke-width=".55" fill="none">'+
+      '<path d="M0 30H240M0 60H240M0 90H240M40 0V120M80 0V120M120 0V120M160 0V120M200 0V120"/>'+
+    '</g>'+
+    '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+body+'</g>'+
+    '</svg>';
+}
+const THUMBS = {
+  circle:()=> thumbWrap('circle',
+    '<ellipse cx="120" cy="60" rx="42" ry="42" stroke="#2b7684" stroke-width="1"/>'+
+    '<ellipse cx="120" cy="60" rx="42" ry="14" stroke="#2b7684" stroke-width=".9" transform="rotate(-24 120 60)"/>'+
+    '<ellipse cx="120" cy="60" rx="42" ry="14" stroke="#2b7684" stroke-width=".9" transform="rotate(44 120 60)"/>'+
+    '<line x1="120" y1="60" x2="158" y2="42" stroke="#e8b84b" stroke-width="2.2"/>'+
+    '<path d="M158 42V60H120" stroke="#ba9de7" stroke-width="1.2" stroke-dasharray="3 3"/>'+
+    '<path d="M150 51A12 12 0 0 0 131 53" stroke="#e8b84b" stroke-width="1.2"/>'+
+    '<circle cx="120" cy="60" r="3" fill="#efbd6e" stroke="none"/><circle cx="158" cy="42" r="4.2" fill="#efbd6e" stroke="none"/>'),
+  derivative:()=> thumbWrap('derivative',
+    '<path d="M22 80C46 36 68 28 96 54S148 96 178 60S204 38 218 44" stroke="#6fd3d6" stroke-width="2.2"/>'+
+    '<line x1="92" y1="86" x2="164" y2="14" stroke="#e8b84b" stroke-width="1.9"/>'+
+    '<path d="M26 96H216" stroke="#4e6c75" stroke-width=".9"/>'+
+    '<circle cx="128" cy="50" r="4.4" fill="#efbd6e" stroke="none"/>'),
+  wave:()=> thumbWrap('wave',
+    '<path d="M16 62C38 22 58 22 80 62S122 102 144 62S186 22 208 62S224 78 230 68" stroke="url(#tg-wavea)" stroke-width="2.4"/>'+
+    '<path d="M16 96H226" stroke="#4e6c75" stroke-width=".9"/>'+
+    '<circle cx="144" cy="62" r="4" fill="#efbd6e" stroke="none"/>'),
+  standing:()=> thumbWrap('standing',
+    '<path d="M18 60C46 18 88 18 120 60S194 102 222 60" stroke="#e8b84b" stroke-width="1.1" stroke-dasharray="4 4" opacity=".78"/>'+
+    '<path d="M18 60C46 102 88 102 120 60S194 18 222 60" stroke="#e8b84b" stroke-width="1.1" stroke-dasharray="4 4" opacity=".78"/>'+
+    '<path d="M18 60C46 34 88 34 120 60S194 86 222 60" stroke="#6fd3d6" stroke-width="2.2"/>'+
+    '<path d="M120 26V94" stroke="#4e6c75" stroke-width="1"/>'),
+  lissajous:()=> thumbWrap('lissajous',
+    '<path d="'+lissPath()+'" stroke="url(#tg-lissajousa)" stroke-width="2.2"/>'+
+    '<circle cx="178" cy="60" r="3.8" fill="#efbd6e" stroke="none"/>'),
+  normal:()=> thumbWrap('normal',
+    '<path d="M20 94C50 93 68 30 120 30S190 93 220 94Z" fill="url(#tg-normalf)" stroke="#6fd3d6" stroke-width="2.2"/>'+
+    '<path d="M120 26V96" stroke="#e8b84b" stroke-width="1.1" stroke-dasharray="3 4"/>'+
+    '<circle cx="120" cy="30" r="3.8" fill="#efbd6e" stroke="none"/>'),
+  bivariate:()=> thumbWrap('bivariate',
+    '<ellipse cx="120" cy="60" rx="58" ry="25" transform="rotate(-24 120 60)" stroke="#2b7684" stroke-width="1.2"/>'+
+    '<ellipse cx="120" cy="60" rx="41" ry="18" transform="rotate(-24 120 60)" stroke="#4b9aa2" stroke-width="1.5"/>'+
+    '<ellipse cx="120" cy="60" rx="24" ry="10" transform="rotate(-24 120 60)" stroke="#e8b84b" stroke-width="2"/>'+
+    '<ellipse cx="120" cy="60" rx="24" ry="10" transform="rotate(66 120 60)" stroke="#6fd3d6" stroke-width="1" opacity=".55"/>'+
+    '<circle cx="120" cy="60" r="3.4" fill="#efbd6e" stroke="none"/>'),
+  lc:()=> thumbWrap('lc',
+    '<path d="M74 96V42L89 32V86L104 96Z" fill="url(#tg-lch)" stroke="#e8b84b" stroke-width="1.6"/>'+
+    '<path d="M136 96V68L151 58V86L166 96Z" fill="url(#tg-lcf)" stroke="#6fd3d6" stroke-width="1.6"/>'+
+    '<path d="M74 42L89 32L104 42L89 52Z" fill="#e8b84b" fill-opacity=".16" stroke="#e8b84b" stroke-width="1"/>'+
+    '<path d="M136 68L151 58L166 68L151 78Z" fill="#6fd3d6" fill-opacity=".14" stroke="#6fd3d6" stroke-width="1"/>'+
+    '<path d="M42 96H198" stroke="#4e6c75" stroke-width="1"/>'),
+  vectors:()=> thumbWrap('vectors',
+    '<polygon points="48,88 140,88 202,40 110,40" fill="#8de4bd" fill-opacity=".1" stroke="#486760" stroke-width="1" stroke-dasharray="4 4"/>'+
+    svgArrow(48,88,140,88,'#6fd3d6',2.2)+svgArrow(48,88,110,40,'#e8b84b',2.2)+svgArrow(48,88,202,40,'#ba9de7',2)+svgArrow(140,88,202,40,'#486760',1)+svgArrow(110,40,202,40,'#486760',1)+
+    '<circle cx="48" cy="88" r="3" fill="#eae5d9" stroke="none"/>'),
+  dot:()=> thumbWrap('dot',
+    svgArrow(50,86,170,86,'#6fd3d6',2.2)+svgArrow(50,86,128,40,'#e8b84b',2.2)+
+    '<path d="M88 86A38 38 0 0 0 82 65" stroke="#ba9de7" stroke-width="1.4"/>'+
+    '<circle cx="50" cy="86" r="3" fill="#eae5d9" stroke="none"/>'),
+  projection:()=> thumbWrap('projection',
+    svgArrow(48,86,184,86,'#6fd3d6',2.2)+svgArrow(48,86,146,42,'#e8b84b',2.2)+svgArrow(48,86,146,86,'#ff9ab5',2.6)+
+    '<path d="M146 42V86" stroke="#8fa3ad" stroke-width="1.1" stroke-dasharray="3 4"/>'+
+    '<circle cx="48" cy="86" r="3" fill="#eae5d9" stroke="none"/>'),
+  cross:()=> thumbWrap('cross',
+    '<polygon points="50,86 148,86 204,42 106,42" fill="#e8b84b" fill-opacity=".14" stroke="#e8b84b" stroke-width="1.2" stroke-dasharray="4 4"/>'+
+    svgArrow(50,86,148,86,'#e8b84b',2.2)+svgArrow(50,86,106,42,'#6fd3d6',2.2)+svgArrow(127,64,127,16,'#ff9ab5',2.2)+
+    '<circle cx="50" cy="86" r="3" fill="#eae5d9" stroke="none"/>'),
+  convolution:()=> thumbWrap('convolution',
+    '<rect x="50" y="48" width="92" height="42" fill="#6fd3d6" fill-opacity=".13" stroke="#6fd3d6" stroke-width="1.8"/>'+
+    '<rect x="94" y="34" width="92" height="42" fill="#e8b84b" fill-opacity=".12" stroke="#e8b84b" stroke-width="1.8"/>'+
+    '<rect x="94" y="48" width="48" height="28" fill="#efbd6e" fill-opacity=".55" stroke="#ffe2a0" stroke-width="1"/>'+
+    '<path d="M30 98H212" stroke="#4e6c75" stroke-width=".9"/>'),
+  shear:()=> thumbWrap('shear',
+    '<path d="M8 -10H144M29 25H165M50 60H186M71 95H207M120 -10V95M113 25V95M106 60V95M99 95L106 60M120 60L127 25M141 -10V25M99 25V60" stroke="#39595e" stroke-width=".85" opacity=".8"/>'+
+    '<polygon points="120,60 155,60 134,25 99,25" fill="#e8b84b" fill-opacity=".2" stroke="#e8b84b" stroke-width="1.8"/>'+
+    svgArrow(120,60,155,60,'#e8b84b',2)+svgArrow(120,60,99,25,'#ba9de7',2)+
+    '<circle cx="120" cy="60" r="2.8" fill="#eae5d9" stroke="none"/>'),
+  quadratic:()=> thumbWrap('quadratic',
+    '<ellipse cx="120" cy="78" rx="18" ry="6" stroke="#e8b84b" stroke-width="1.7"/>'+
+    '<ellipse cx="120" cy="69" rx="36" ry="12" stroke="#6fd3d6" stroke-width="1.6"/>'+
+    '<ellipse cx="120" cy="58" rx="54" ry="18" stroke="#3e98a1" stroke-width="1.3"/>'+
+    '<ellipse cx="120" cy="46" rx="72" ry="24" stroke="#2b7684" stroke-width="1.1"/>'+
+    '<path d="M48 46C48 24 86 16 120 16S192 24 192 46" stroke="#6fd3d6" stroke-width="1.4" opacity=".7"/>'+
+    '<path d="M120 16V84" stroke="#e8b84b" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>'+
+    '<circle cx="120" cy="78" r="3.4" fill="#efbd6e" stroke="none"/>'),
+  reflection:()=> thumbWrap('reflection',
+    '<path d="M26 76H214" stroke="#78b8f1" stroke-width="1.8"/>'+
+    '<path d="M38 76L28 88M62 76L52 88M86 76L76 88M110 76L100 88M134 76L124 88M158 76L148 88M182 76L172 88M206 76L196 88" stroke="#3b5f78" stroke-width="1"/>'+
+    '<path d="M120 18V108" stroke="#8fa3ad" stroke-width="1" stroke-dasharray="4 4"/>'+
+    svgArrow(62,24,120,76,'#e8b84b',2.1)+svgArrow(120,76,178,24,'#6fd3d6',2.1)+
+    '<circle cx="120" cy="76" r="3.4" fill="#eae5d9" stroke="none"/>'),
+  snell:()=> thumbWrap('snell',
+    '<path d="M24 64H216" stroke="#78b8f1" stroke-width="1.8"/>'+
+    '<path d="M120 14V108" stroke="#8fa3ad" stroke-width="1" stroke-dasharray="4 4"/>'+
+    svgArrow(64,20,120,64,'#e8b84b',2.1)+svgArrow(120,64,160,104,'#6fd3d6',2.1)+
+    '<path d="M104 64A18 18 0 0 1 108 52" stroke="#e8b84b" stroke-width="1.1"/><path d="M130 80A18 18 0 0 1 134 70" stroke="#6fd3d6" stroke-width="1.1"/>'+
+    '<circle cx="120" cy="64" r="3.4" fill="#eae5d9" stroke="none"/>'),
+  step:()=> thumbWrap('step',
+    '<path d="M28 28H214" stroke="#e8b84b" stroke-width="1.1" stroke-dasharray="4 4" opacity=".8"/>'+
+    '<path d="M28 98H214M28 98V22" stroke="#4e6c75" stroke-width=".9"/>'+
+    '<path d="M30 94C62 94 62 46 104 36S176 30 212 30" stroke="#6fd3d6" stroke-width="2.3"/>'+
+    '<circle cx="96" cy="40" r="4" fill="#efbd6e" stroke="none"/>'),
+  voltagewave:()=> thumbWrap('voltagewave',
+    '<path d="M18 60H222" stroke="#4e6c75" stroke-width=".9" stroke-dasharray="3 4"/>'+
+    '<path d="M20 62C44 24 66 24 90 62S134 100 158 62S202 24 222 58" stroke="url(#tg-voltagewavea)" stroke-width="2.4"/>'+
+    '<circle cx="158" cy="62" r="4" fill="#efbd6e" stroke="none"/>'),
+  lineStanding:()=> thumbWrap('lineStanding',
+    '<path d="M22 60C58 20 96 20 124 60S172 100 220 60" stroke="#e8b84b" stroke-width="1.1" stroke-dasharray="4 4" opacity=".8"/>'+
+    '<path d="M22 60C58 100 96 100 124 60S172 20 220 60" stroke="#e8b84b" stroke-width="1.1" stroke-dasharray="4 4" opacity=".8"/>'+
+    '<path d="M22 60C58 34 96 34 124 60S172 86 220 60" stroke="#6fd3d6" stroke-width="2.2"/>'+
+    '<path d="M22 60H220" stroke="#4e6c75" stroke-width=".8"/>'),
+  chargefield:()=> thumbWrap('chargefield',
+    '<ellipse cx="120" cy="60" rx="30" ry="30" stroke="#2b7684" stroke-width="1"/>'+
+    '<ellipse cx="120" cy="60" rx="30" ry="10" stroke="#2b7684" stroke-width=".9"/>'+
+    '<ellipse cx="120" cy="60" rx="30" ry="10" stroke="#2b7684" stroke-width=".9" transform="rotate(60 120 60)"/>'+
+    '<circle cx="120" cy="60" r="12" fill="#e8b84b" fill-opacity=".12" stroke="none"/>'+
+    svgArrow(132,60,170,60,'#6fd3d6',1.8)+svgArrow(108,60,70,60,'#6fd3d6',1.8)+svgArrow(120,48,120,14,'#6fd3d6',1.8)+svgArrow(120,72,120,106,'#6fd3d6',1.8)+svgArrow(128,51,152,26,'#6fd3d6',1.8)+svgArrow(112,69,88,94,'#6fd3d6',1.8)+
+    '<circle cx="120" cy="60" r="5" fill="#efbd6e" stroke="none"/>'),
+  rcdischarge:()=> thumbWrap('rcdischarge',
+    '<path d="M30 94H214M48 94V22" stroke="#4e6c75" stroke-width=".9"/>'+
+    '<path d="M46 38V74M58 38V74" stroke="#e8b84b" stroke-width="2"/>'+
+    '<path d="M62 30C104 30 100 82 136 89S188 94 212 95" stroke="#6fd3d6" stroke-width="2.3"/>'+
+    '<path d="M62 30H214" stroke="#e8b84b" stroke-width="1" stroke-dasharray="4 4" opacity=".55"/>'+
+    '<circle cx="106" cy="64" r="4" fill="#efbd6e" stroke="none"/>'),
+  gradientfield:()=> thumbWrap('gradientfield',
+    '<ellipse cx="116" cy="68" rx="18" ry="8" stroke="#e8b84b" stroke-width="1.6"/>'+
+    '<ellipse cx="116" cy="68" rx="36" ry="15" stroke="#6fd3d6" stroke-width="1.3" opacity=".8"/>'+
+    '<ellipse cx="116" cy="68" rx="56" ry="24" stroke="#3e98a1" stroke-width="1.1" opacity=".7"/>'+
+    '<ellipse cx="116" cy="68" rx="78" ry="34" stroke="#2b7684" stroke-width="1" opacity=".7"/>'+
+    svgArrow(116,68,172,26,'#6fd3d6',2.2)+
+    '<circle cx="116" cy="68" r="4" fill="#efbd6e" stroke="none"/>'),
+  projectile:()=> thumbWrap('projectile',
+    '<path d="M24 98H218" stroke="#4e6c75" stroke-width="1"/>'+
+    '<path d="M36 96Q118 -2 204 94" stroke="#6fd3d6" stroke-width="2.3"/>'+
+    svgArrow(134,39,165,22,'#78b8f1',1.8)+
+    '<circle cx="134" cy="39" r="4.4" fill="#efbd6e" stroke="none"/>'+
+    '<circle cx="36" cy="96" r="2.6" fill="#eae5d9" stroke="none"/>'),
+  idealgas:()=> thumbWrap('idealgas',
+    '<rect x="58" y="38" width="116" height="50" fill="#78b8f1" fill-opacity=".08" stroke="#78b8f1" stroke-width="1.5"/>'+
+    '<path d="M72 28H170V78M58 38L72 28M174 38L188 28M58 88L72 78M174 88L188 78" stroke="#e8b84b" stroke-width="1.4" opacity=".85"/>'+
+    '<path d="M168 30V86" stroke="#e8b84b" stroke-width="2.4"/>'+
+    '<circle cx="86" cy="56" r="2.1" fill="#6fd3d6" stroke="none"/><circle cx="102" cy="70" r="2.1" fill="#6fd3d6" stroke="none"/><circle cx="110" cy="48" r="2.1" fill="#6fd3d6" stroke="none"/><circle cx="128" cy="65" r="2.1" fill="#6fd3d6" stroke="none"/><circle cx="142" cy="46" r="2.1" fill="#6fd3d6" stroke="none"/><circle cx="154" cy="72" r="2.1" fill="#6fd3d6" stroke="none"/><circle cx="94" cy="66" r="2.1" fill="#6fd3d6" stroke="none"/><circle cx="140" cy="60" r="2.1" fill="#6fd3d6" stroke="none"/>'),
+  logistic:()=> thumbWrap('logistic',
+    '<path d="M24 30H216" stroke="#e8b84b" stroke-width="1.1" stroke-dasharray="4 4" opacity=".8"/>'+
+    '<path d="M26 98H214M30 98V24" stroke="#4e6c75" stroke-width=".9"/>'+
+    '<path d="M28 96C78 96 86 38 130 33S182 30 212 30" stroke="#6fd3d6" stroke-width="2.3"/>'+
+    '<circle cx="96" cy="50" r="4" fill="#efbd6e" stroke="none"/>')
+};
+function thumbSvg(model){
+  return THUMBS[model] ? THUMBS[model]() : '';
+}
+
 /* ---------- signature scenes ---------- */
 function buildChips(){
   SCENES.forEach((sc,i)=>{
@@ -1095,17 +1640,15 @@ function renderSceneMeta(sc){
 }
 
 /* ---------- formula detail ---------- */
-function renderFormulaMeta(f){
+function metaKicker(f){
   const c = colOf(f.collection);
   const dupEn = c.en && c.en.trim().toLowerCase() === (f.subject || '').trim().toLowerCase();
-  const kicker = (f.subject || '') +
+  return (f.subject || '') +
     (c.en && !dupEn ? ' · ' + c.en.toUpperCase() : '') +
-    ' · ' + (c.kind === 'reference' ? 'CORE FORMULA' : 'COLLECTION ' + f.collection);
-  mCat.textContent = kicker;
-  mKo.textContent = f.title || '';
-  mEn.textContent = subOf(f.title, f.en);
-  mBody.innerHTML = '';
-
+    ' · ' + (f.kind === 'reference' ? 'CORE FORMULA' : 'COLLECTION ' + f.collection);
+}
+function appendFormulaMeta(container, f){
+  const c = colOf(f.collection);
   const dl = el('dl','rows');
   [['MEANING', f.meaning], ['CONDITIONS', f.conditions], ['EXAMPLE', f.example]].forEach(row=>{
     if(!row[1]) return;
@@ -1113,7 +1656,7 @@ function renderFormulaMeta(f){
     d.append(el('dt', null, row[0]), el('dd', null, row[1]));
     dl.append(d);
   });
-  if(dl.children.length) mBody.append(dl);
+  if(dl.children.length) container.append(dl);
 
   const extras = el('div','extras');
   const sources = (f.sources && f.sources.length) ? f.sources : (c.sources || []);
@@ -1142,7 +1685,14 @@ function renderFormulaMeta(f){
     d.append(el('p', null, s.description || ''));
     extras.append(d);
   });
-  if(extras.children.length) mBody.append(extras);
+  if(extras.children.length) container.append(extras);
+}
+function renderFormulaMeta(f){
+  mCat.textContent = metaKicker(f);
+  mKo.textContent = f.title || '';
+  mEn.textContent = subOf(f.title, f.en);
+  mBody.innerHTML = '';
+  appendFormulaMeta(mBody, f);
 }
 
 /* ---------- lab controls ---------- */
@@ -1184,6 +1734,180 @@ function renderLabControls(f, cfg){
   );
 }
 
+/* ---------- formula modal ---------- */
+function syncFmModeBtns(m){
+  fmModeBtns.forEach(b=>{
+    const on = parseInt(b.dataset.m,10) === m;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+function buildFmLabControls(f, cfg){
+  const name = cfg[0], min = cfg[1], max = cfg[2], val = cfg[3], unit = cfg[4] || '';
+  fmCtl.innerHTML = '';
+  const wrap = el('label','slider');
+  const head = el('div','head');
+  const out = el('b', null, fmtLab(val, unit));
+  head.append(el('span', null, name), out);
+  const inp = document.createElement('input');
+  inp.type = 'range'; inp.min = min; inp.max = max;
+  const span = max - min;
+  inp.step = span >= 20 ? 1 : (span >= 2 ? 0.05 : span/200);
+  inp.value = val;
+  inp.setAttribute('aria-label', name);
+  const start = parseFloat(inp.value);
+  fmLab.value = start;
+  out.textContent = fmtLab(start, unit);
+  inp.addEventListener('input', ()=>{
+    const v = parseFloat(inp.value);
+    fmLab.value = v;
+    out.textContent = fmtLab(v, unit);
+  });
+  wrap.append(head, inp);
+  fmCtl.append(wrap);
+}
+function updateFmSaveBtn(){
+  const on = !!(fmFormula && isFav(fmFormula.id));
+  fmSave.classList.toggle('on', on);
+  fmSave.setAttribute('aria-pressed', String(on));
+  fmSave.textContent = on ? '★ Saved' : '☆ Save';
+}
+function syncFavUI(){
+  savedCountEl.textContent = String(favorites.size);
+  savedChip.classList.toggle('on', !!state.savedOnly);
+  savedChip.setAttribute('aria-pressed', String(!!state.savedOnly));
+}
+function toggleFav(id){
+  if(favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  saveFav();
+  syncFavUI();
+  if(fmFormula && fmFormula.id === id) updateFmSaveBtn();
+  if(state.savedOnly){
+    renderLibrary();
+  }else{
+    const card = gridEl.querySelector('.card[data-id="' + id + '"]');
+    if(card){
+      const on = isFav(id);
+      card.classList.toggle('saved', on);
+      const btn = card.querySelector('.fav');
+      if(btn){
+        btn.classList.toggle('on', on);
+        btn.textContent = on ? '★' : '☆';
+        btn.setAttribute('aria-pressed', String(on));
+        btn.setAttribute('aria-label', on ? 'Remove from saved' : 'Save formula');
+        btn.title = on ? 'Remove from saved' : 'Save formula';
+      }
+    }
+  }
+}
+function openFormulaModal(f){
+  if(!f) return;
+  clearTimeout(fmCloseTimer);
+  if(!fmOpen) fmLastFocus = document.activeElement;
+  fmOpen = true;
+  fmFormula = f;
+  currentId = f.id;
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  fmKicker.textContent = metaKicker(f);
+  fmTitle.textContent = f.title || '';
+  fmEn.textContent = subOf(f.title, f.en);
+  const isLab = !!(hasLab(f) && fmLab);
+  fmStage.dataset.mode = isLab ? 'lab' : 'plate';
+  fmHud.textContent = (f.en || f.title || '').toUpperCase();
+  const coarse = matchMedia('(hover:none), (pointer:coarse)').matches;
+  fmHint.textContent = coarse ? 'Drag sideways to rotate · pinch to zoom' : 'Drag to rotate · scroll to zoom';
+  if(isLab){
+    const cfg = LAB[f.model];
+    fmLab.set(f.model, cfg[3]);
+    fmLab.zoom = 1;
+    fmLab.mode = 3;
+    fmLab.autoView = false;
+    fmLab.blend = 1;
+    fmLab.paused = paused;
+    fmLab.active = true;
+    syncFmModeBtns(3);
+    buildFmLabControls(f, cfg);
+    fmCtl.hidden = false;
+    fmCalc.classList.add('on');
+    fmEq.hidden = false;
+    renderMath(fmEq, texOf(f), f.eq);
+    fmCalcRes.textContent = ''; fmCalcNote.textContent = '';
+    fmLastRes = ''; fmLastNote = '';
+  }else{
+    if(fmLab) fmLab.active = false;
+    fmPlateMeta.textContent = (f.subject || '').toUpperCase() + ' · COLLECTION ' + f.collection + ' · NO 3D MODEL';
+    renderMath(fmPlateEq, texOf(f), f.eq);
+    fmPlateTitle.textContent = f.title || '';
+    fmPlateCap.textContent = f.meaning || '';
+    fmCtl.innerHTML = ''; fmCtl.hidden = true;
+    fmCalc.classList.remove('on');
+    fmEq.hidden = true; fmEq.innerHTML = '';
+  }
+  fmMeta.innerHTML = '';
+  appendFormulaMeta(fmMeta, f);
+  updateFmSaveBtn();
+  fmCopy.textContent = 'Copy share link';
+  fmCopy.classList.remove('copied');
+  clearTimeout(fmCopyTimer);
+  try{ history.replaceState(null, '', '#f=' + f.id); }catch(e){}
+  markCard(f.id);
+  requestAnimationFrame(()=>{ if(fmOpen) fmClose.focus({preventScroll:true}); });
+}
+function closeFormulaModal(){
+  if(!fmOpen) return;
+  fmOpen = false;
+  if(fmLab) fmLab.active = false;
+  document.body.classList.remove('modal-open');
+  modal.hidden = true;
+  currentId = null;
+  fmFormula = null;
+  if((location.hash || '').indexOf('#f=') === 0){
+    try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  }
+  markCard(null);
+  if(fmLastFocus && fmLastFocus.focus){
+    try{ fmLastFocus.focus({preventScroll:true}); }catch(e){}
+  }
+}
+async function copyShareLink(){
+  if(!fmFormula) return;
+  const url = 'https://cowawa.github.io/#f=' + fmFormula.id;
+  let ok = false;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    }
+  }catch(e){}
+  if(!ok){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    }catch(e){}
+  }
+  fmCopy.classList.toggle('copied', ok);
+  fmCopy.textContent = ok ? '✓ Copied!' : 'Copy failed';
+  clearTimeout(fmCopyTimer);
+  fmCopyTimer = setTimeout(()=>{
+    fmCopy.textContent = 'Copy share link';
+    fmCopy.classList.remove('copied');
+  }, 1700);
+}
+function random3d(){
+  const pool = FORMULAS.filter(hasLab);
+  if(!pool.length) return;
+  let i = Math.floor(Math.random() * pool.length);
+  if(pool.length > 1 && fmFormula && pool[i].id === fmFormula.id) i = (i + 1) % pool.length;
+  openFormulaModal(pool[i]);
+}
+
 /* ---------- openers ---------- */
 function openScene(i, scroll){
   if(!SCENES[i]) return;
@@ -1192,8 +1916,8 @@ function openScene(i, scroll){
   const sc = SCENES[i];
   currentId = null;
   hudName.textContent = sc.en;
-  fmlEl.innerHTML = sc.formula;
   fmlEl.className = 'fml';
+  renderMath(fmlEl, sc.tex, sc.formula);
   calcEl.classList.remove('on');
   calcRes.textContent = ''; calcNote.textContent = '';
   lastRes = ''; lastNote = '';
@@ -1226,8 +1950,8 @@ function openFormula(f, scroll){
     lastRes = ''; lastNote = '';
   }else{
     setMode('plate');
-    plateEq.textContent = f.eq || '';
     plateEq.className = 'pbig' + ((f.eq && f.eq.length > 42) ? ' long' : '');
+    renderMath(plateEq, texOf(f), f.eq || '');
     plateTitle.textContent = f.title || '';
     plateCap.textContent = f.meaning || '';
     plateMeta.textContent = (f.subject || '').toUpperCase() + ' · COLLECTION ' + f.collection + ' · NO 3D MODEL';
@@ -1236,8 +1960,8 @@ function openFormula(f, scroll){
     statsEl.innerHTML = '';
   }
   hudName.textContent = (f.en || '').toUpperCase();
-  fmlEl.textContent = f.eq || '';
   fmlEl.className = 'fml' + ((f.eq && f.eq.length > 40) ? ' long' : '');
+  renderMath(fmlEl, texOf(f), f.eq || '');
   renderFormulaMeta(f);
   markCard(f.id);
   markChips(-1);
@@ -1253,15 +1977,23 @@ if(lab){
     if(note !== lastNote){ calcNote.textContent = note || ''; lastNote = note; }
   };
 }
+if(fmLab){
+  fmLab.onupdate = (result, note)=>{
+    if(!fmOpen || fmStage.dataset.mode !== 'lab') return;
+    if(result !== fmLastRes){ fmCalcRes.textContent = result || ''; fmLastRes = result; }
+    if(note !== fmLastNote){ fmCalcNote.textContent = note || ''; fmLastNote = note; }
+  };
+}
 
 /* ---------- library ---------- */
-const state = {q:'', subject:'', collection:'', onlyModel:false};
+const state = {q:'', subject:'', collection:'', onlyModel:false, savedOnly:false};
 const PAGE = 36;
 
 function filtered(){
   const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return FORMULAS.filter(f=>{
     if(state.onlyModel && !hasLab(f)) return false;
+    if(state.savedOnly && !favorites.has(f.id)) return false;
     if(state.subject && f.subject !== state.subject) return false;
     if(state.collection && f.collection !== state.collection) return false;
     if(!terms.length) return true;
@@ -1272,19 +2004,45 @@ function filtered(){
   });
 }
 function cardEl(f){
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'card';
-  b.setAttribute('data-id', f.id);
-  b.append(
+  const has3 = hasLab(f);
+  const fav = isFav(f.id);
+  const card = document.createElement('div');
+  card.className = 'card' + (has3 ? ' has3d' : '') + (fav ? ' saved' : '') + ((fmOpen && fmFormula && fmFormula.id === f.id) ? ' on' : '');
+  card.setAttribute('role', 'button');
+  card.tabIndex = 0;
+  card.setAttribute('data-id', f.id);
+  card.setAttribute('aria-label', (f.title || '') + (has3 ? ' — open interactive 3D lab' : ' — open formula'));
+  if(has3){
+    const th = el('span','thumb');
+    th.innerHTML = thumbSvg(f.model);
+    card.append(th);
+  }
+  card.append(
     el('span','cid', f.id + (f.subject ? ' · ' + f.subject : '')),
     el('span','ct', f.title || ''),
-    el('span','ce', subOf(f.title, f.en)),
-    el('span','cq', f.eq || '')
+    el('span','ce', subOf(f.title, f.en))
   );
-  if(hasLab(f)) b.append(el('span','cb','3D'));
-  b.addEventListener('click', ()=>{ userPicked = true; openFormula(f, true); });
-  return b;
+  const q = el('span','cq');
+  card.append(q);
+  renderMath(q, texOf(f), f.eq || '');
+  if(has3) card.append(el('span','cb','3D'));
+  const favBtn = document.createElement('button');
+  favBtn.type = 'button';
+  favBtn.className = 'fav' + (fav ? ' on' : '');
+  favBtn.textContent = fav ? '★' : '☆';
+  favBtn.setAttribute('aria-label', fav ? 'Remove from saved' : 'Save formula');
+  favBtn.title = fav ? 'Remove from saved' : 'Save formula';
+  favBtn.setAttribute('aria-pressed', String(fav));
+  favBtn.addEventListener('click', e=>{ e.stopPropagation(); toggleFav(f.id); });
+  card.append(favBtn);
+  card.addEventListener('click', ()=>{ userPicked = true; openFormulaModal(f); });
+  card.addEventListener('keydown', e=>{
+    if(e.target !== card) return;
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault(); userPicked = true; openFormulaModal(f);
+    }
+  });
+  return card;
 }
 function markCard(id){
   const cards = gridEl.querySelectorAll('.card');
@@ -1300,6 +2058,11 @@ function renderLibrary(){
   for(let i=0;i<end;i++) gridEl.append(cardEl(list[i]));
   moreEl.hidden = end >= list.length;
   moreEl.textContent = 'Show more (' + (list.length - end) + ')';
+  if(!list.length){
+    if(state.savedOnly && !favorites.size) emptyEl.textContent = 'No saved formulas yet. Tap the star on any formula to keep it here.';
+    else if(state.savedOnly) emptyEl.textContent = 'No saved formulas match those filters.';
+    else emptyEl.textContent = 'Nothing matches that. Try another word.';
+  }
   emptyEl.hidden = list.length > 0;
   if(currentId) markCard(currentId);
 }
@@ -1476,6 +2239,82 @@ modeBtns.forEach(b=>{
   });
 });
 
+/* ---------- modal controls ---------- */
+fmModeBtns.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    if(!fmLab) return;
+    fmLab.autoView = false;
+    fmLab.mode = parseInt(b.dataset.m, 10);
+    syncFmModeBtns(fmLab.mode);
+  });
+});
+fmReset.addEventListener('click', ()=>{
+  if(fmLab && fmStage.dataset.mode === 'lab'){
+    fmLab.yaw = -.55; fmLab.pitch = .35; fmLab.zoom = 1; fmLab.time = 0; fmLab.mode = 3;
+    syncFmModeBtns(3);
+  }
+});
+fmStage.addEventListener('wheel', e=>{
+  if(fmStage.dataset.mode !== 'lab' || !fmLab) return;
+  e.preventDefault();
+  fmLab.zoom = clamp((fmLab.zoom || 1) * (1 - Math.sign(e.deltaY) * 0.09), 0.55, 2.6);
+}, {passive:false});
+(function fmPinch(){
+  const cv = document.getElementById('fmCv');
+  if(!cv) return;
+  const pts = new Map();
+  let dist = 0;
+  cv.addEventListener('pointerdown', e=>{
+    if(fmStage.dataset.mode !== 'lab') return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size >= 2){
+      const it = Array.from(pts.values());
+      dist = Math.hypot(it[0].x - it[1].x, it[0].y - it[1].y);
+      if(fmLab) fmLab.drag = null;
+    }
+  });
+  cv.addEventListener('pointermove', e=>{
+    if(fmStage.dataset.mode !== 'lab' || !pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size < 2) return;
+    const it = Array.from(pts.values());
+    const d = Math.hypot(it[0].x - it[1].x, it[0].y - it[1].y);
+    if(fmLab && dist > 0) fmLab.zoom = clamp((fmLab.zoom || 1) * (d / dist), 0.55, 2.6);
+    dist = d;
+    if(fmLab) fmLab.drag = null;
+  });
+  const end = e=>{
+    pts.delete(e.pointerId);
+    if(pts.size < 2) dist = 0;
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', end);
+})();
+fmClose.addEventListener('click', closeFormulaModal);
+fmBackdrop.addEventListener('click', closeFormulaModal);
+fmSave.addEventListener('click', ()=>{ if(fmFormula) toggleFav(fmFormula.id); });
+fmCopy.addEventListener('click', copyShareLink);
+document.addEventListener('keydown', e=>{
+  if(!fmOpen) return;
+  if(e.key === 'Escape'){ e.preventDefault(); closeFormulaModal(); return; }
+  if(e.key === 'Tab'){
+    const focusables = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    const list = Array.prototype.filter.call(focusables, n=>!n.disabled && n.offsetParent !== null);
+    if(!list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+randomHero.addEventListener('click', random3d);
+randomLib.addEventListener('click', random3d);
+savedChip.addEventListener('click', ()=>{
+  state.savedOnly = !state.savedOnly;
+  syncFavUI();
+  renderLibrary();
+});
+
 /* ---------- filters ---------- */
 let qTimer = 0;
 qEl.addEventListener('input', ()=>{
@@ -1530,7 +2369,7 @@ function applyHash(){
   catch(e){ h = ''; }
   if(h.indexOf('f=') === 0){
     const f = FORMULAS.find(x=>x.id === h.slice(2));
-    if(f){ openFormula(f, false); return true; }
+    if(f){ openFormulaModal(f); return true; }
   }
   if(h.indexOf('s=') === 0){
     const i = SCENES.findIndex(s=>s.id === h.slice(2));
@@ -1552,6 +2391,7 @@ function boot(){
   pauseBtn.textContent = paused ? '▶' : '❙❙';
   buildChips();
   buildSubjectChips();
+  syncFavUI();
   buildCollectionSelect();
   renderLibrary();
   if(!applyHash()) openScene(0, false);
