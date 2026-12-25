@@ -362,7 +362,7 @@
   @media (hover:none), (pointer:coarse){
     .stage{touch-action:pan-y}
   }
-  @media (min-width:820px){
+  @media (min-width:820px) and (max-width:899px){
     html[data-wide] .hero{display:grid;grid-template-columns:1fr;gap:0}
     .stage{height:min(62vh,600px)}
   }
@@ -454,7 +454,7 @@
   #savedChip .k::before{content:"★ ";color:var(--gold)}
 
   @media (min-width:900px){
-    html[data-wide] .hero, .hero{
+    html[data-wide] .hero{
       display:grid;grid-template-columns:minmax(310px,.84fr) minmax(0,1.16fr);
       column-gap:36px;align-items:start;padding:22px 0 10px;
     }
